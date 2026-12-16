@@ -1,0 +1,143 @@
+%% Breadth-first search|0,2,5,0,0,2,0,1,4,0,5,1,0,1,6,0,4,1,0,2,0,0,6,2,0;5|0,1,2,3,4|k²|k
+Visit reachable vertices from 0 in breadth-first order. A positive matrix entry is an edge.|Use a queue to process an entire distance layer before the next one. Inspect neighbors in index order.|Mark vertices on enqueue to avoid duplicates.|An adjacency list takes O(V+E) traversal time instead of scanning full rows.
+queue seen
+fn solve
+  var front = 0
+  var rear = 1
+  queue[0] = 0
+  seen[0] = 1
+  while front < rear
+    var u = queue[front]
+    front += 1
+    emit(u)
+    @Dequeue {u} and scan its neighbors.|u|u,front,rear|||visit
+    var v = 0
+    while v < k
+      if a[u * k + v] > 0 && seen[v] == 0
+        seen[v] = 1
+        queue[rear] = v
+        rear += 1
+        @Discover {v} from {u}. Append it to the queue.|u,v|u,v,front,rear
+      v += 1
+%% Depth-first search|0,2,5,0,0,2,0,1,4,0,5,1,0,1,6,0,4,1,0,2,0,0,6,2,0;5|0,1,2,3,4|k²|k
+Visit reachable vertices from 0 in depth-first preorder. A positive matrix entry is an edge.|Recurse into each unvisited neighbor in index order before looking for another branch.|Mark on entry so cycles cannot trigger endless calls.|An explicit stack can replace recursion for deep graphs.
+seen
+fn visit u
+  seen[u] = 1
+  emit(u)
+  @Enter vertex {u}. Explore one branch to its end.|u|u|||visit
+  var v = 0
+  while v < k
+    if a[u * k + v] > 0 && seen[v] == 0
+      @Take edge {u} → {v}.|u,v|u,v
+      visit(v)
+    v += 1
+  @Return from {u}. Its neighbors are finished.|u|u|||return
+  return 0
+fn solve
+  visit(0)
+%% Number of islands|1,1,0,1,0,0,1,0,1,1,0,1;4|5|n|n
+Count land components in a grid of k columns. A 1 is land and a 0 is water. Only side neighbors connect.|Flood each new island and mark its land as 2 so it cannot be counted twice.|Do not wrap between the right edge of one row and the start of the next.|Each cell is flooded at most once.
+-
+fn flood u
+  if u < 0 || u >= n || a[u] != 1
+    return 0
+  a[u] = 2
+  @Mark land cell {u} before exploring its neighbors.|u|u
+  flood(u - k)
+  flood(u + k)
+  if u % k > 0
+    flood(u - 1)
+  if u % k < k - 1
+    flood(u + 1)
+  return 0
+fn solve
+  var islands = 0
+  var i = 0
+  while i < n
+    if a[i] == 1
+      islands += 1
+      @Start island {islands} at cell {i}.|i|i,islands
+      flood(i)
+    i += 1
+  emit(islands)
+%% Dijkstra’s shortest path|0,2,5,0,0,2,0,1,4,0,5,1,0,1,6,0,4,1,0,2,0,0,6,2,0;5|0,2,3,4,6|k²|k
+Return shortest distances from vertex 0, using −1 for unreachable vertices. Positive entries are edge costs.|Finalize the nearest unsettled vertex, then try improving every neighbor through it.|A negative edge would invalidate the greedy choice.|A priority queue with adjacency lists is useful for sparse graphs.
+dist seen parent
+fn solve
+  var i = 0
+  while i < k
+    dist[i] = 9999
+    parent[i] = -1
+    i += 1
+  dist[0] = 0
+  var total = 0
+  var t = 0
+  while t < k
+    var u = -1
+    i = 0
+    while i < k
+      if seen[i] == 0 && (u == -1 || dist[i] < dist[u])
+        u = i
+      i += 1
+    if dist[u] == 9999
+      break
+    seen[u] = 1
+    total += dist[u]
+    @Settle vertex {u} at cost {dist[u]}.|u|u,cost:dist[u]|||visit
+    var v = 0
+    while v < k
+      var weight = a[u * k + v]
+      if weight > 0 && seen[v] == 0
+        var candidate = dist[u] + weight
+        @Try {u} → {v} at cost {candidate}.|u,v|u,v,candidate|||compare
+        if candidate < dist[v]
+          dist[v] = candidate
+          parent[v] = u
+          @Improve vertex {v} through {u}.|v|u,v,candidate
+      v += 1
+    t += 1
+  i = 0
+  while i < k
+    if dist[i] == 9999
+      dist[i] = -1
+    emit(dist[i])
+    i += 1
+%% Minimum spanning tree|0,2,5,0,0,2,0,1,4,0,5,1,0,1,6,0,4,1,0,2,0,0,6,2,0;5|6|k²|k
+Return the minimum cost of connecting all vertices of an undirected graph, or −1 if disconnected.|Prim’s algorithm repeatedly chooses the cheapest edge leaving the connected set.|Store the cost of one connecting edge, not an entire path.|Checking every candidate edge set would grow exponentially.
+dist seen parent
+fn solve
+  var i = 0
+  while i < k
+    dist[i] = 9999
+    parent[i] = -1
+    i += 1
+  dist[0] = 0
+  var total = 0
+  var t = 0
+  while t < k
+    var u = -1
+    i = 0
+    while i < k
+      if seen[i] == 0 && (u == -1 || dist[i] < dist[u])
+        u = i
+      i += 1
+    if dist[u] == 9999
+      emit(-1)
+      return
+    seen[u] = 1
+    total += dist[u]
+    @Settle vertex {u} at cost {dist[u]}.|u|u,cost:dist[u]|||visit
+    var v = 0
+    while v < k
+      var weight = a[u * k + v]
+      if weight > 0 && seen[v] == 0
+        var candidate = weight
+        @Try {u} → {v} at cost {candidate}.|u,v|u,v,candidate|||compare
+        if candidate < dist[v]
+          dist[v] = candidate
+          parent[v] = u
+          @Improve vertex {v} through {u}.|v|u,v,candidate
+      v += 1
+    t += 1
+  emit(total)

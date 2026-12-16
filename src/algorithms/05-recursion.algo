@@ -1,0 +1,135 @@
+%% Factorial|;5|120|k|k
+Return k factorial, the product of integers 1 through k.|Reduce the argument by one until zero, then multiply as calls return.|By definition 0! is 1.|A loop needs only constant extra space.
+-
+fn factorial x
+  if x == 0
+    @Base case. The empty product is 1.||x
+    return 1
+  var smaller = x - 1
+  @Wait for factorial({smaller}) before multiplying by {x}.||x,smaller
+  var result = x * factorial(smaller)
+  @Return {result} to the caller.||x,result|||return
+  return result
+fn solve
+  emit(factorial(k))
+%% Sum of digits|;472|13|log(k+1)|log(k+1)
+Add the decimal digits of a nonnegative integer k.|Remainder by ten extracts the last digit. Integer division removes it.|Use integer division so the argument becomes smaller.|An iterative version saves stack space.
+-
+fn digits x
+  if x < 10
+    @A single digit returns itself.||x
+    return x
+  var digit = x % 10
+  @Strip {digit} and solve the shorter prefix.||x,digit
+  var result = digit + digits(x / 10)
+  @Add the saved digit to return {result}.||x,digit,result|||return
+  return result
+fn solve
+  emit(digits(k))
+%% Recursive binary search|4,8,12,16,23,42,55;23|4|log n|log n
+Return an index of k in a sorted array or −1.|Pass only the remaining inclusive interval into the next call.|Return the nested call’s answer to its caller.|A loop removes the recursive stack cost.
+-
+fn search low high
+  if high < low
+    @The interval is empty. Return −1.||low,high
+    return -1
+  var mid = (low + high) >> 1
+  @Compare {a[mid]} with {k} to choose the next call.|mid|low,mid,high,k|||compare
+  if a[mid] == k
+    return mid
+  var answer = -1
+  if a[mid] < k
+    answer = search(mid + 1, high)
+  else
+    answer = search(low, mid - 1)
+  @Pass index {answer} back up the stack.|answer|answer|||return
+  return answer
+fn solve
+  emit(search(0, n - 1))
+%% Tower of Hanoi|;3|13,12,32,13,21,23,13|2ᵏ|k
+Move k disks from peg 1 to peg 3 without putting a larger disk on a smaller one. Each two-digit output gives source then destination.|Move the upper tower aside, transfer the largest disk, then rebuild on it.|The spare peg changes roles on each call.|Each disk layer doubles the smaller solution and adds one move.
+-
+fn move disks start finish spare
+  if disks == 0
+    return 0
+  move(disks - 1, start, spare, finish)
+  emit(10 * start + finish)
+  @Move disk {disks} from peg {start} to peg {finish}.||disks,start,finish,spare
+  move(disks - 1, spare, finish, start)
+  return 0
+fn solve
+  move(k, 1, 3, 2)
+%% Generate parentheses|;2|40,40,41,41,0,40,41,40,41,0|k · Catalan(k)|k
+Generate all balanced strings of k pairs. Each solution ends with 0 in the character-code output.|Open while pairs remain. Close only if an unmatched opener exists.|Never close more pairs than have been opened.|Pruning invalid prefixes avoids checking all binary strings.
+path
+fn visit opened closed
+  var depth = opened + closed
+  @Prefix has {opened} opens and {closed} closes.||opened,closed|path,depth
+  if closed == k
+    var i = 0
+    while i < depth
+      emit(path[i])
+      i += 1
+    emit(0)
+    return 0
+  if opened < k
+    path[depth] = 40
+    visit(opened + 1, closed)
+  if closed < opened
+    path[depth] = 41
+    visit(opened, closed + 1)
+  return 0
+fn solve
+  visit(0, 0)
+%% Reverse a string|99,111,100,101|101,100,111,99|n|1
+Return the letters in reverse order. The program uses character codes.|Swap corresponding positions from the ends.|Do not touch a middle letter twice.|Building a second string needs linear memory.
+-
+fn solve
+  var left = 0
+  var right = n - 1
+  while left < right
+    @The two ends must trade places.|left,right|left,right
+    swap(left, right)
+    @This pair is finished. Move both pointers inward.|left,right|left,right|||swap
+    left += 1
+    right -= 1
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1
+%% Move zeroes|0,1,0,3,12|1,3,12,0,0|n|1
+Move all zeroes to the end while preserving the order of nonzero values.|A read pointer finds nonzero values. Write marks the next open slot.|Advancing write for a zero leaves a gap.|A separate list of nonzero values costs O(n) space.
+-
+fn solve
+  var write = 0
+  var read = 0
+  while read < n
+    @Check whether {a[read]} belongs in slot {write}.|write,read|write,read|||compare
+    if a[read] != 0
+      if write != read
+        swap(write, read)
+        @Fill the earliest gap with {a[write]}.|write,read|write,read|||swap
+      write += 1
+    read += 1
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1
+%% Sorted Two Sum|1,3,4,6,8;10|2,3|n|1
+Return a pair of distinct zero-based indices adding to k in sorted input or −1.|If the sum is small discard the left value. Even the largest partner was insufficient.|Do not use the same position twice.|Checking all pairs takes O(n²).
+-
+fn solve
+  var left = 0
+  var right = n - 1
+  while left < right
+    var total = a[left] + a[right]
+    @Sum {total} versus {k}. Move left for a smaller sum than target, right for a larger one.|left,right|left,right,total,k|||compare
+    if total == k
+      emit(left)
+      emit(right)
+      return
+    if total < k
+      left += 1
+    else
+      right -= 1
+  emit(-1)

@@ -1,0 +1,223 @@
+%% Traverse a linked list|5,8,3,9|5,8,3,9|n|1
+Follow a list from its head and return the node values in order.|Store next indices as links. A link of −1 ends the list.|Test for the end before reading a node.|Following links visits each node once.
+links
+fn solve
+  var i = 0
+  while i < n
+    links[i] = (i + 1) % n
+    i += 1
+  if n == 0
+    return
+  links[n - 1] = -1
+  var current = 0
+  while current != -1
+    emit(a[current])
+    @Visit {a[current]}. Follow link {links[current]} next.|current|current,next:links[current]
+    current = links[current]
+%% Insert and delete nodes|2,4,6,8;9|9,2,4,6|n|1
+Prepend value k to a list and then remove its tail. Return the resulting values.|Link the new head to the old head. Stop one node before the tail to cut its link.|For an empty input the new node is also the tail.|Prepending is constant time. Finding the last predecessor takes a traversal.
+links values
+fn solve
+  var i = 0
+  while i < n
+    values[i] = a[i]
+    links[i] = i + 1
+    i += 1
+  if n == 0
+    return
+  links[n - 1] = -1
+  values[n] = k
+  links[n] = 0
+  @Create head {k} and point it to node 0.|n|head:n|values,n+1
+  var current = n
+  while links[links[current]] != -1
+    current = links[current]
+    @Walk forward to find the tail’s predecessor.|current|current,head:n|values,n+1
+  links[current] = -1
+  @Cut the last link. Node {current} is the new tail.|current|current,head:n|values,n+1|||cut
+  current = n
+  while current != -1
+    emit(values[current])
+    current = links[current]
+%% Reverse a linked list|4,7,2,9|9,2,7,4|n|1
+Reverse all links and return the values from the new head.|Save the next node before pointing the current node backward.|Changing the link first loses the remaining list.|A stack also reverses order but stores every node.
+links
+fn solve
+  var current = 0
+  while current < n
+    links[current] = current + 1
+    current += 1
+  var previous = -1
+  current = 0
+  while current < n
+    var next = links[current]
+    links[current] = previous
+    @Point node {current} to {previous}. Keep {next} for the next iteration.|current,previous|previous,current,next
+    previous = current
+    current = next
+  while previous != -1
+    emit(a[previous])
+    previous = links[previous]
+%% Detect a cycle|3,2,0,4;1|1|n|1
+Connect the tail to index k, with −1 for no link. Return 1 for a cycle or 0 otherwise.|Move a slow pointer once and a fast pointer twice. Inside a loop the faster one catches up.|Compare node identities, since equal values may be different nodes.|A visited set needs linear memory.
+links
+fn solve
+  var i = 0
+  while i < n
+    links[i] = i + 1
+    i += 1
+  if n > 0
+    links[n - 1] = k
+    @Set the tail link to {k}. A link of −1 ends traversal.|n-1|k
+    var slow = 0
+    var fast = 0
+    while fast != -1 && links[fast] != -1
+      slow = links[slow]
+      fast = links[links[fast]]
+      @Slow advances one link to {slow}. Fast advances two to {fast}.|slow,fast|slow,fast
+      if slow == fast
+        emit(1)
+        return
+  emit(0)
+%% Reverse nodes in K groups|1,2,3,4,5;2|2,1,4,3,5|n|1
+Reverse links in each complete group of k nodes. Leave a short suffix unchanged.|Use the original consecutive node indices to locate group boundaries and connect each reversed group to the next.|Check for a full following group before choosing its new head.|Copying each group onto a stack costs O(k) extra space.
+links
+fn solve
+  var i = 0
+  while i < n
+    links[i] = i + 1
+    i += 1
+  var start = 0
+  var head = 0
+  if k <= n
+    head = k - 1
+  while start + k <= n
+    var previous = start + k
+    if start + 2 * k <= n
+      previous += k - 1
+    var current = start
+    while current < start + k
+      links[current] = previous
+      @Reverse the group link from {current} to {previous}.|current,previous|start,current,previous,k,head
+      previous = current
+      current += 1
+    start += k
+  while head < n
+    emit(a[head])
+    head = links[head]
+%% Implement a stack|5,3,0,6,0,0,0;3|3,6,5,-1|n|k
+Positive commands push a value. Zero pops and outputs it. Report −1 for underflow or −2 for overflow at capacity k.|Keep a size counter just beyond the top. Adjust it once per successful operation.|Do not decrement size on underflow.|A fixed buffer gives constant-time pushes and pops.
+stack
+fn solve
+  var size = 0
+  var i = 0
+  while i < n
+    if a[i] == 0
+      if size == 0
+        emit(-1)
+        @Underflow. No top item exists.||size|stack,size||error
+      else
+        size -= 1
+        emit(stack[size])
+        @Pop {stack[size]} from the top.||size|stack,size
+    else
+      if size == k
+        emit(-2)
+        @Overflow. Capacity {k} is full.||size,k|stack,size||error
+      else
+        stack[size] = a[i]
+        size += 1
+        @Push {a[i]} into slot {size-1}.|size-1|size,k|stack,size
+    i += 1
+%% Valid parentheses|40,91,93,41|1|n|n
+Return 1 if all round, square and curly brackets match and nest correctly, else 0. Code uses character codes.|Push the expected closing symbol. Each closer must match the top.|A nonempty stack at the end means an opener is unmatched.|Counting brackets alone misses crossing pairs.
+stack
+fn solve
+  var size = 0
+  var i = 0
+  while i < n
+    var ch = a[i]
+    if ch == 40 || ch == 91 || ch == 123
+      stack[size] = ch + 2
+      if ch == 40
+        stack[size] = 41
+      size += 1
+      @Store the closing bracket required by this opener.|size-1|i,size|stack,size
+    else
+      if size == 0 || stack[size - 1] != ch
+        emit(0)
+        @No matching opener is available.||i,size|stack,size||error
+        return
+      size -= 1
+      @The closer matches. Remove the expectation.||i,size|stack,size
+    i += 1
+  if size == 0
+    emit(1)
+  else
+    emit(0)
+%% Min stack|5,2,3,0,0|5,2,2,2,5|n|n
+Push each positive value and pop on zero if possible. Output the minimum after each command, or −1 if empty.|Cache the current minimum at every depth so popping restores the previous one.|Keep duplicate minima at their own depths.|Scanning the whole stack after each command costs O(n²).
+stack minima
+fn solve
+  var i = 0
+  var size = 0
+  while i < n
+    if a[i] == 0
+      if size > 0
+        size -= 1
+    else
+      stack[size] = a[i]
+      minima[size] = a[i]
+      if size > 0 && minima[size - 1] < a[i]
+        minima[size] = minima[size - 1]
+      size += 1
+    if size > 0
+      emit(minima[size - 1])
+    else
+      emit(-1)
+    @After command {a[i]}, the minimum report is {output[count-1]}.|size-1|i,size|stack,size
+    i += 1
+%% Next greater element|2,1,2,4,3|4,2,4,-1,-1|n|n
+For each element return the nearest strictly greater value to its right, or −1 if absent.|Scan backward. Smaller or equal candidates are hidden by the nearer current value.|Equal values must also leave the stack.|Scanning every suffix separately costs O(n²).
+stack result
+fn solve
+  var size = 0
+  var i = n - 1
+  while i >= 0
+    while size > 0 && stack[size - 1] <= a[i]
+      size -= 1
+      @Discard {stack[size]} because {a[i]} blocks it.||i,size|stack,size
+    result[i] = -1
+    if size > 0
+      result[i] = stack[size - 1]
+    stack[size] = a[i]
+    size += 1
+    @Next greater for {a[i]} is {result[i]}. Push this value.|size-1|i,size|stack,size
+    i -= 1
+  i = 0
+  while i < n
+    emit(result[i])
+    i += 1
+%% Largest rectangle in histogram|2,1,5,6,2,3|10|n|n
+Return the largest rectangular area under adjacent unit-width bars.|Keep indices of increasing heights. A shorter bar fixes a right boundary for every taller bar popped.|Flush all remaining bars at the end.|Enumerating every interval takes quadratic time.
+stack
+fn solve
+  var size = 0
+  var i = 0
+  var best = 0
+  while i <= n
+    while size > 0 && (i == n || a[stack[size - 1]] >= a[i])
+      size -= 1
+      var height = a[stack[size]]
+      var width = i
+      if size > 0
+        width = i - stack[size - 1] - 1
+      if width * height > best
+        best = width * height
+      @Pop a bar of height {height}. Width {width} gives area {width*height}.||i,height,width,best|stack,size
+    if i < n
+      stack[size] = i
+      size += 1
+      @Push index {i}, keeping heights increasing.|size-1|i,size,best|stack,size
+    i += 1
+  emit(best)

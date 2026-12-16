@@ -1,0 +1,140 @@
+%% Implement a queue|3,7,0,8,0,0,0|3,7,8,-1|n|n
+Enqueue positive values. On zero output and remove the oldest value or output −1 if empty.|Advance a front index for removals and a rear index for additions.|Never read from the buffer when front equals rear.|Shifting all remaining values for every dequeue wastes linear work.
+queue
+fn solve
+  var front = 0
+  var rear = 0
+  var i = 0
+  while i < n
+    if a[i] > 0
+      queue[rear] = a[i]
+      rear += 1
+      @Enqueue {a[i]} at the rear.|rear-front-1|front,rear|queue,rear-front,front
+    else
+      if front == rear
+        emit(-1)
+        @Underflow. The queue is empty.||front,rear|queue,0||error
+      else
+        emit(queue[front])
+        front += 1
+        @Remove {queue[front-1]} from the front.||front,rear|queue,rear-front,front
+    i += 1
+%% Circular queue|2,3,4,0,5,0;3|2,3|n|k
+Use k slots for a queue. Positive numbers enqueue and zero removes and outputs the front. Output −1 on empty removal or −2 on full insertion.|Wrap around with remainder arithmetic to reuse vacant slots.|Track size to distinguish empty and full.|Reusing slots limits memory to the peak capacity.
+queue
+fn solve
+  var front = 0
+  var size = 0
+  var i = 0
+  while i < n
+    var rear = (front + size) % k
+    if a[i] > 0
+      if size == k
+        emit(-2)
+        @No slot remains. Reject this insertion.||front,rear,size|queue,k||error
+      else
+        queue[rear] = a[i]
+        size += 1
+        @Write {a[i]} into circular slot {rear}.|rear|front,rear,size|queue,k
+    else
+      if size == 0
+        emit(-1)
+        @No item to remove.||size|queue,k||error
+      else
+        emit(queue[front])
+        queue[front] = 0
+        front = (front + 1) % k
+        size -= 1
+        @Wrap the front pointer to slot {front}.|front|front,rear,size|queue,k
+    i += 1
+%% Queue using stacks|1,2,0,3,0,0|1,2,3|n|n
+Use two stacks to enqueue positive values and remove on zero. Output each removal or −1 for an empty queue.|Reverse incoming items onto the outgoing stack only when it is empty.|Transferring earlier would put newer items first.|Each item moves between stacks once, giving amortized constant time per command.
+incoming outgoing
+fn solve
+  var x = 0
+  var y = 0
+  var i = 0
+  while i < n
+    if a[i] > 0
+      incoming[x] = a[i]
+      x += 1
+      @Push {a[i]} onto the incoming stack.|x-1|x,y|incoming,x
+    else
+      if y == 0
+        while x > 0
+          x -= 1
+          outgoing[y] = incoming[x]
+          y += 1
+          @Transfer {outgoing[y-1]} to the outgoing stack.|y-1|x,y|outgoing,y
+      if y > 0
+        y -= 1
+        emit(outgoing[y])
+      else
+        emit(-1)
+      @Removal returns {output[count-1]}.||x,y|outgoing,y
+    i += 1
+%% Rotting oranges|2,1,1,1,1,0,0,1,1;3|4|n|n
+In a grid of k columns, 0 is empty, 1 fresh and 2 rotten. Each minute rot spreads one orthogonal step. Return minutes until all rot or −1.|Start a single breadth-first wave from every rotten cell at once.|Check row boundaries before moving sideways.|Rescanning the grid for every minute can cost quadratic time.
+queue minutes
+fn solve
+  var i = 0
+  var rear = 0
+  var front = 0
+  var fresh = 0
+  while i < n
+    if a[i] == 2
+      queue[rear] = i
+      rear += 1
+    if a[i] == 1
+      fresh += 1
+    i += 1
+  var time = 0
+  while front < rear
+    var u = queue[front]
+    front += 1
+    @Spread from cell {u} at minute {minutes[u]}.|u|front,rear,fresh,time
+    var d = 0
+    while d < 4
+      var v = u - k
+      if d == 1
+        v = u + k
+      if d == 2
+        v = u - 1
+        if u % k == 0
+          v = -1
+      if d == 3
+        v = u + 1
+        if v % k == 0
+          v = -1
+      if v >= 0 && v < n && a[v] == 1
+        a[v] = 2
+        fresh -= 1
+        time = minutes[u] + 1
+        minutes[v] = time
+        queue[rear] = v
+        rear += 1
+        @Cell {v} rots after {time} minutes. Add it to the queue.|u,v|time,fresh,front,rear
+      d += 1
+  if fresh > 0
+    time = -1
+  emit(time)
+%% Sliding window maximum|1,3,-1,-3,5,3,6,7;3|3,3,5,5,6,7|n|k
+Output the maximum of each consecutive k-element window.|Keep a decreasing deque of indices. Drop expired indices at the front and dominated ones at the back.|Store indices so expiration works even with equal values.|A fresh scan of each window costs O(nk).
+queue
+fn solve
+  var front = 0
+  var rear = 0
+  var i = 0
+  while i < n
+    if front < rear && queue[front % k] <= i - k
+      front += 1
+    while rear > front && a[queue[(rear - 1) % k]] <= a[i]
+      rear -= 1
+      @Drop the smaller candidate at index {queue[rear%k]}.|i|i,front,rear
+    queue[rear % k] = i
+    rear += 1
+    var best = queue[front % k]
+    @The deque front points to {a[best]}, the current maximum.|best,i|i,best,k
+    if i >= k - 1
+      emit(a[best])
+    i += 1

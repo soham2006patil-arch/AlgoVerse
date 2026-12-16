@@ -1,0 +1,41 @@
+{
+  "name": "algoverse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "dev": "npm run generate && vite",
+    "lint": "npm run generate && eslint src scripts && tsc --noEmit",
+    "test": "npm run generate && vitest run src",
+    "build": "npm run generate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "e2e": "playwright test",
+    "verify": "npm run generate && node scripts/verify.mjs",
+    "verify:bugs": "node scripts/verify-bugs.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "framer-motion": "^15.0.3",
+    "lucide-react": "^1.93.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^7.3.8",
+    "vitest": "^4.1.12"
+  }
+}

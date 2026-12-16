@@ -1,0 +1,69 @@
+%% Three Sum|-1,0,1,2,-1,-4;0|-1,-1,2,-1,0,1|n²|1
+Output every unique sorted group of 3 values summing to k, concatenated in discovery order.|Sort in place. Fix 1 leading value and use opposite pointers to solve the remaining pair.|Skip repeated choices at the same depth.|Trying every combination costs O(n³).
+-
+fn solve
+  var t = 1
+  while t < n
+    var pos = t
+    while pos > 0 && a[pos] < a[pos - 1]
+      swap(pos, pos - 1)
+      @Sort the input before moving pointers.|pos,pos-1|pos|||swap
+      pos -= 1
+    t += 1
+  var i = 0
+  while i < n - 2
+    if i == 0 || a[i] != a[i - 1]
+      var left = i + 1
+      var right = n - 1
+      while left < right
+        var total = a[i] + a[left] + a[right]
+        @Compare total {total} to {k}. A low total needs a larger left value.|i,left,right|i,left,right,total,k|||compare
+        if total == k
+          emit(a[i])
+          emit(a[left])
+          emit(a[right])
+          right -= 1
+        if total <= k
+          left += 1
+          while left < right && a[left] == a[left - 1]
+            left += 1
+        else
+          right -= 1
+    i += 1
+%% Four Sum|1,0,-1,0,-2,2;0|-2,-1,1,2,-2,0,0,2,-1,0,0,1|n³|1
+Output every unique sorted group of 4 values summing to k, concatenated in discovery order.|Sort in place. Fix 2 leading values and use opposite pointers to solve the remaining pair.|Skip repeated choices at the same depth.|Trying every combination costs O(n⁴).
+-
+fn solve
+  var t = 1
+  while t < n
+    var pos = t
+    while pos > 0 && a[pos] < a[pos - 1]
+      swap(pos, pos - 1)
+      @Sort the input before moving pointers.|pos,pos-1|pos|||swap
+      pos -= 1
+    t += 1
+  var i = 0
+  while i < n - 3
+    if i == 0 || a[i] != a[i - 1]
+      var j = i + 1
+      while j < n - 2
+        if j == i + 1 || a[j] != a[j - 1]
+          var left = j + 1
+          var right = n - 1
+          while left < right
+            var total = a[i] + a[j] + a[left] + a[right]
+            @Compare total {total} to {k}. A low total needs a larger left value.|i,j,left,right|i,j,left,right,total,k|||compare
+            if total == k
+              emit(a[i])
+              emit(a[j])
+              emit(a[left])
+              emit(a[right])
+              right -= 1
+            if total <= k
+              left += 1
+              while left < right && a[left] == a[left - 1]
+                left += 1
+            else
+              right -= 1
+        j += 1
+    i += 1

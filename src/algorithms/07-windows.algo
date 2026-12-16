@@ -1,0 +1,128 @@
+%% Maximum fixed-size subarray sum|1,12,-5,-6,50,3;4|51|n|1
+Find the greatest sum among consecutive slices of exactly k elements.|Add one entering value and subtract one leaving value. Reuse the overlap instead of recounting it.|Only score full windows, especially for negative inputs.|Recomputing each sum takes O(nk).
+-
+fn solve
+  var left = 0
+  var right = 0
+  var total = 0
+  var best = 0
+  var start = 0
+  while right < n
+    total += a[right]
+    @Add {a[right]} to reach {total}.|right|left,right,total
+    if right >= k
+      total -= a[left]
+      left += 1
+      @Remove {a[left-1]} to restore width {k}.|left,right|left,right,total
+    if right + 1 >= k
+      if right + 1 == k || total > best
+        best = total
+        start = left
+        @This window leads with sum {best}.|left,right|left,right,total,start,best|a,n|start,start+k
+    right += 1
+  emit(best)
+%% Maximum average subarray|1,12,-5,-6,50,3;4|51,4|n|1
+Find the greatest average, returned as numerator and denominator among consecutive slices of exactly k elements.|Add one entering value and subtract one leaving value. Equal denominators mean only sums need comparison.|Only score full windows, especially for negative inputs.|Recomputing each sum takes O(nk).
+-
+fn solve
+  var left = 0
+  var right = 0
+  var total = 0
+  var best = 0
+  var start = 0
+  while right < n
+    total += a[right]
+    @Add {a[right]} to reach {total}.|right|left,right,total
+    if right >= k
+      total -= a[left]
+      left += 1
+      @Remove {a[left-1]} to restore width {k}.|left,right|left,right,total
+    if right + 1 >= k
+      if right + 1 == k || total > best
+        best = total
+        start = left
+        @This window leads with sum {best}.|left,right|left,right,total,start,best|a,n|start,start+k
+    right += 1
+  emit(best)
+  emit(k)
+%% Longest substring without repeating characters|97,98,99,97,98,99,98,98|3|n|1
+Return the length of the longest consecutive run with distinct letters.|Store the position after each letter’s last occurrence. Jump left forward past repeats.|Never move the left boundary backward.|The fixed alphabet bounds memory. Testing all starts costs quadratic time.
+after
+fn solve
+  var left = 0
+  var right = 0
+  var best = 0
+  var start = 0
+  while right < n
+    var ch = a[right]
+    if after[ch] > left
+      left = after[ch]
+      @A repeated letter forces the left edge to {left}.|left,right|left,right,best
+    after[ch] = right + 1
+    if right - left + 1 > best
+      best = right - left + 1
+      start = left
+    @Record this letter. The current length is {right-left+1}.|right|left,right,best|a,n|start,start+best
+    right += 1
+  emit(best)
+%% Longest repeating character replacement|65,65,66,65,66,66,65;1|4|n · alphabet|1
+Return the longest substring that can become one repeated letter with at most k changes.|Count letters in the window. Its width minus the largest frequency is the replacement cost.|Recompute the maximum after shrinking if you need the exact current cost.|Checking all substrings repeats most counting work.
+freq
+fn solve
+  var left = 0
+  var right = 0
+  var best = 0
+  var start = 0
+  while right < n
+    freq[a[right]] += 1
+    while left <= right
+      var most = 0
+      var i = 65
+      while i <= 122
+        if freq[i] > most
+          most = freq[i]
+        i += 1
+      var cost = right - left + 1 - most
+      @Keep {most} copies and replace {cost}. Shrink if cost exceeds {k}.|left,right|left,right,most,cost,k,best|a,n|start,start+best
+      if cost <= k
+        break
+      freq[a[left]] -= 1
+      left += 1
+    if right - left + 1 > best
+      best = right - left + 1
+      start = left
+    right += 1
+  emit(best)
+%% Minimum window substring|65,68,79,66,69,67,79,68,69,66,65,78,67;;65,66,67|66,65,78,67|n + m|1
+Return the earliest shortest slice containing every letter of B with multiplicity, or the empty string.|Track missing copies. Once none are missing, shrink from the left until a requirement breaks.|A negative deficit represents surplus copies.|Enumerating all slices takes at least quadratic time.
+need
+fn solve
+  var i = 0
+  while i < m
+    need[b[i]] += 1
+    i += 1
+  var missing = m
+  var best = n + 1
+  var start = 0
+  var left = 0
+  var right = 0
+  while right < n
+    if need[a[right]] > 0
+      missing -= 1
+    need[a[right]] -= 1
+    @Include the right letter. Still missing {missing} copies.|right|left,right,missing
+    while missing == 0
+      if right - left + 1 < best
+        best = right - left + 1
+        start = left
+      @All requirements met. Save the best and try removing the left letter.|left,right|left,right,missing,best|a,n|start,start+best
+      need[a[left]] += 1
+      if need[a[left]] > 0
+        missing += 1
+      left += 1
+    right += 1
+  if best <= n
+    i = start
+    while i < start + best
+      emit(a[i])
+      i += 1

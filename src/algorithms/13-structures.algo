@@ -1,0 +1,39 @@
+%% Binary tree insertion and deletion|5,3,7,1,4,6;1;8|5,8,7,1,4,6|n|n
+Insert B as the next leaf in a complete binary tree. Then remove node k by replacing it with the last leaf. Return the remaining level order.|In a complete tree the next open position follows the final occupied index. Filling the deletion hole with the last leaf preserves the shape.|This is a general binary tree. A search tree also needs to preserve its key order.|Copying the tree for display costs linear work. Both edits use constant time given the indices and spare capacity.
+nodes
+fn solve
+  var i = 0
+  while i < n
+    nodes[i] = a[i]
+    i += 1
+  nodes[n] = b[0]
+  @Append {b[0]} at leaf {n}.|n|leaf:n|nodes,n+1
+  @Remove value {nodes[k]} from index {k}.|k|k|nodes,n+1||error
+  nodes[k] = nodes[n]
+  @Shrink the level order to {n} nodes. The last leaf fills the hole if needed.|k|k|nodes,n
+  i = 0
+  while i < n
+    emit(nodes[i])
+    i += 1
+%% Doubly linked traversal|2,4,6,8|2,4,6,8,6,4,2|n|1
+Follow next links from head to tail, then use previous links to return without repeating the tail.|Every node stores the indices of both neighbors. At the tail, switch from following next to following previous.|Do not visit the tail twice when changing direction.|Without a previous link, returning to a predecessor may require scanning from the head.
+links back
+fn solve
+  var i = 0
+  while i < n
+    links[i] = i + 1
+    back[i] = i - 1
+    i += 1
+  if n == 0
+    return
+  links[n - 1] = -1
+  var current = 0
+  while current != -1
+    emit(a[current])
+    @Visit {a[current]} moving forward.|current|current,next:links[current]
+    current = links[current]
+  current = back[n - 1]
+  while current != -1
+    emit(a[current])
+    @Return through the previous link of {current}.|current|current,previous:back[current]
+    current = back[current]

@@ -1,0 +1,96 @@
+%% Binary tree traversals|4,2,6,1,3,5,7;1|1,2,3,4,5,6,7|n|h
+Return values in preorder (0), inorder (1), postorder (2) or level order (3). Input is level order with −100 for missing nodes.|Visit before, between or after child calls. For level order scan the input directly.|Skip missing nodes. A node at i has children 2i+1 and 2i+2.|Recursion uses a stack of height h. The level scan uses constant extra space.
+-
+fn walk u
+  if u >= n || a[u] == -100
+    return 0
+  if k == 0
+    emit(a[u])
+  @Enter node {a[u]} before exploring its left child.|u|u,k
+  walk(2 * u + 1)
+  if k == 1
+    emit(a[u])
+    @Visit {a[u]} between its children.|u|u,k
+  walk(2 * u + 2)
+  if k == 2
+    emit(a[u])
+  @Both children are finished. Return from {a[u]}.|u|u,k|||return
+  return 0
+fn solve
+  if k == 3
+    var i = 0
+    while i < n
+      if a[i] != -100
+        emit(a[i])
+        @Read {a[i]} in level order.|i|i
+      i += 1
+  else
+    walk(0)
+%% Maximum depth|3,9,20,-100,-100,15,7|3|n|h
+Count the nodes on the longest root-to-leaf path. Empty slots are −100.|The height at a node is one plus the larger child height.|An empty tree has depth zero.|A breadth-first traversal uses space proportional to the widest level.
+-
+fn height u
+  if u >= n || a[u] == -100
+    return 0
+  @Descend from {a[u]} to measure its children.|u|u
+  var best = height(2 * u + 1)
+  var other = height(2 * u + 2)
+  if other > best
+    best = other
+  @Return height {best+1} for node {a[u]}.|u|u,height:best+1|||return
+  return best + 1
+fn solve
+  emit(height(0))
+%% Validate binary search tree|5,2,8,1,4,6,9|1|n|h
+Return 1 for a strict binary search tree or 0 otherwise. Empty slots are −100.|Pass an open interval down the tree. Each ancestor restricts all its descendants.|Comparing only with the immediate parent can miss a violation.|Repeated subtree scans can be quadratic.
+-
+fn valid u lower upper
+  if u >= n || a[u] == -100
+    return 1
+  @Check {lower} < {a[u]} < {upper}.|u|u,lower,upper|||compare
+  if a[u] <= lower || a[u] >= upper
+    return 0
+  if valid(2 * u + 1, lower, a[u]) == 0
+    return 0
+  return valid(2 * u + 2, a[u], upper)
+fn solve
+  emit(valid(0, -100, 100))
+%% Lowest common ancestor|6,2,8,0,4,7,9;;3,4|1|h|1
+Given two occupied indices in B, return the deepest node index on both paths to the root.|In level order, the larger index can move to its parent without jumping above the common ancestor.|An ancestor may itself be one of the requested nodes.|Keeping both ancestor lists would use O(h) memory.
+-
+fn solve
+  var x = b[0]
+  var y = b[1]
+  while x != y
+    @Move the larger index up one edge. Parent of i is (i−1) divided by two, rounded down.|x,y|x,y
+    if x > y
+      x = (x - 1) >> 1
+    else
+      y = (y - 1) >> 1
+  emit(x)
+  @Both paths meet at node {a[x]}.|x|x,y
+%% Serialize and deserialize a binary tree|1,2,3,-100,4|1,2,-100,4,-100,-100,3,-100,-100|n|n
+Encode the tree in preorder with −100 for every missing child. Rebuild its indexed representation and output the encoding.|Save a null marker to fix each subtree boundary. A read cursor consumes exactly one subtree per call.|Omitting markers makes different shapes indistinguishable.|The encoded stream uses two slots per occupied node plus one.
+restored cursor
+fn save u
+  if u >= n || a[u] == -100
+    emit(-100)
+    return 0
+  emit(a[u])
+  @Serialize {a[u]} before its two children.|u|u,count
+  save(2 * u + 1)
+  save(2 * u + 2)
+  return 0
+fn load u
+  var value = output[cursor[0]]
+  cursor[0] += 1
+  restored[u] = value
+  if value == -100
+    return 0
+  @Restore {value} from token {cursor[0]-1}.|u|u,value|restored,n
+  load(2 * u + 1)
+  load(2 * u + 2)
+  return 0
+fn solve
+  save(0)
+  load(0)

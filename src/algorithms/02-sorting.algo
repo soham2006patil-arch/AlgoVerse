@@ -1,0 +1,126 @@
+%% Bubble sort|38,65,24,82,46,16,56,72|16,24,38,46,56,65,72,82|n²|1
+Sort from smallest to largest by comparing neighbors.|Each pass carries the largest remaining item to the right. Stop after a pass with no swaps.|Equal values should stay in their original order.|The early exit gives linear time on ordered input.
+-
+fn solve
+  var end = n - 1
+  while end > 0
+    var changed = 0
+    var i = 0
+    while i < end
+      @Compare neighbors {a[i]} and {a[i+1]}. Swap only if the left value is larger.|i,i+1|i,end|a,n|end+1,n|compare
+      if a[i] > a[i + 1]
+        swap(i, i + 1)
+        @Move {a[i+1]} one place right. The pair is now ordered.|i,i+1|i,end|a,n|end+1,n|swap
+        changed = 1
+      i += 1
+    @Index {end} is now settled.||end,changed|a,n|end,n
+    if changed == 0
+      break
+    end -= 1
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1
+%% Selection sort|5,3,8,2,7|2,3,5,7,8|n²|1
+Sort by selecting one minimum per round.|Scan the unsorted suffix and swap its smallest item into the next slot.|Reset the minimum index at the start of each pass.|Compared with bubble sort this limits swaps to at most n−1.
+-
+fn solve
+  var start = 0
+  while start < n
+    var best = start
+    var i = start + 1
+    while i < n
+      @Is {a[i]} smaller than candidate {a[best]}?|best,i|start,best,i|a,n|0,start|compare
+      if a[i] < a[best]
+        best = i
+      i += 1
+    if best != start
+      swap(best, start)
+      @Place the minimum {a[start]} at {start}.|start,best|start,best|a,n|0,start+1|swap
+    emit(a[start])
+    start += 1
+%% Insertion sort|8,3,6,2,5|2,3,5,6,8|n²|1
+Insert each new item into an ordered prefix.|Walk the new item left until its neighbor is no larger.|Guard the left boundary before reading index i−1.|On nearly sorted inputs few exchanges are needed.
+-
+fn solve
+  var end = 1
+  while end < n
+    var i = end
+    while i > 0
+      @Can {a[i]} stay to the right of {a[i-1]}?|i-1,i|end,i|a,n|0,i-1|compare
+      if a[i - 1] <= a[i]
+        break
+      swap(i - 1, i)
+      @Move {a[i-1]} one position closer to its slot.|i-1,i|end,i|||swap
+      i -= 1
+    end += 1
+    @The first {end} items are ordered.||end|a,n|0,end
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1
+%% Merge sort|7,3,5,1,6,2|1,2,3,5,6,7|n log n|n
+Sort by dividing the array into halves and merging sorted runs.|Sort each half first. Take the smaller front value into a buffer until both halves are empty.|Resolve ties from the left to keep the order stable.|Unlike quadratic sorts it guarantees logarithmically many merge levels.
+buffer
+fn mergeSort left right
+  if left >= right
+    return 0
+  var mid = (left + right) >> 1
+  @Split [{left}, {right}] after {mid} and sort each child.|left,mid,right|left,mid,right
+  mergeSort(left, mid)
+  mergeSort(mid + 1, right)
+  var i = left
+  var j = mid + 1
+  var t = left
+  while t <= right
+    @?i <= mid && j <= right?Compare run heads {a[i]} and {a[j]}.|i,j|left,mid,right,i,j|||compare
+    if j > right || (i <= mid && a[i] <= a[j])
+      buffer[t] = a[i]
+      i += 1
+    else
+      buffer[t] = a[j]
+      j += 1
+    t += 1
+    @Append {buffer[t-1]} to the merge buffer.|t-1|left,right,t|||merge
+  t = left
+  while t <= right
+    a[t] = buffer[t]
+    t += 1
+  @Copy the sorted run back to indices {left} through {right}.||left,right|a,n|left,right+1
+  return 0
+fn solve
+  mergeSort(0, n - 1)
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1
+%% Quick sort|6,2,7,4,1,5|1,2,4,5,6,7|n²|n
+Sort in place using the last element as pivot.|Grow a region smaller than the pivot. Place the pivot at its boundary and recurse on either side.|Exclude the pivot from both recursive calls.|Balanced partitions give O(n log n) time and O(log n) stack space. Ordered input gives the worst case here.
+-
+fn partition left right
+  if left >= right
+    return 0
+  var pivot = a[right]
+  @Choose the final value {pivot} as pivot.|right|left,right,pivot
+  var boundary = left
+  var i = left
+  while i < right
+    @Does {a[i]} belong left of pivot {pivot}?|i,right|left,right,pivot,boundary,i|||compare
+    if a[i] < pivot
+      if boundary != i
+        swap(boundary, i)
+        @Grow the smaller region with {a[boundary]}.|boundary,i|boundary,right,pivot|||swap
+      boundary += 1
+    i += 1
+  if right != boundary
+    swap(boundary, right)
+  @Pivot {pivot} is fixed at index {boundary}.|boundary|boundary,pivot|a,n|boundary,boundary+1|fixed
+  partition(left, boundary - 1)
+  partition(boundary + 1, right)
+  return 0
+fn solve
+  partition(0, n - 1)
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1

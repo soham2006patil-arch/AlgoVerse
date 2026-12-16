@@ -1,0 +1,118 @@
+%% Generate subsets|1,2,3|-100,1,-100,1,2,-100,1,2,3,-100,1,3,-100,2,-100,2,3,-100,3,-100|n · 2ⁿ|n
+List every subset of distinct input values. Separate answers with −100, starting with the empty set.|Save each path and append only values from later indices.|Starting again at zero generates repeated choices.|There are exactly 2ⁿ subsets, so writing all solutions is exponential.
+path
+fn explore start depth
+  var t = 0
+  while t < depth
+    emit(path[t])
+    t += 1
+  emit(-100)
+  @Save a subset of size {depth}.||depth,start|path,depth
+  var i = start
+  while i < n
+    path[depth] = a[i]
+    explore(i + 1, depth + 1)
+    i += 1
+    @Undo {a[i-1]} and try a later item.||depth,i|path,depth||undo
+  return 0
+fn solve
+  explore(0, 0)
+%% Permutations|1,2,3|1,2,3,1,3,2,2,1,3,2,3,1,3,2,1,3,1,2|n · n!|n
+List every ordering of distinct inputs in consecutive groups of n.|Swap each remaining candidate into the next fixed position. Restore the swap on return.|Forgetting the restoration changes later branches.|Writing n! answers dominates the work.
+-
+fn arrange depth
+  if depth == n
+    var t = 0
+    while t < n
+      emit(a[t])
+      t += 1
+    return 0
+  var i = depth
+  while i < n
+    swap(depth, i)
+    @Choose {a[depth]} at position {depth}.|depth,i|depth,i|a,n|0,depth+1|swap
+    arrange(depth + 1)
+    swap(depth, i)
+    @Undo the choice at {depth}.|depth,i|depth,i|a,n|0,depth|undo
+    i += 1
+  return 0
+fn solve
+  arrange(0)
+%% Combination sum|2,3,6,7;7|2,2,3,-100,7,-100|nᵏ · k + n|k
+List groups of distinct positive candidate types summing to k. Reuse values freely and separate groups with −100.|Subtract a choice and recurse from its index. This permits reuse without reordering the same group.|A zero candidate would never reduce the remaining amount.|A count-only DP would avoid listing answers. Here an exponential search is possible.
+path
+fn pick start remaining depth
+  if remaining == 0
+    var t = 0
+    while t < depth
+      emit(path[t])
+      t += 1
+    emit(-100)
+    return 0
+  var i = start
+  while i < n
+    if a[i] <= remaining
+      path[depth] = a[i]
+      @Choose {a[i]}. The next target is {remaining-a[i]}.|depth|remaining,depth|path,depth+1
+      pick(i, remaining - a[i], depth + 1)
+    i += 1
+    @Return to depth {depth} and try the next candidate.||depth,remaining|path,depth||undo
+  return 0
+fn solve
+  pick(0, k, 0)
+%% Word search|65,66,67,69,83,70,67,83,65,68,69,69;4;65,66,67,67,69,68|1|n · 4ᵐ|n + m
+Read A row by row with k columns. Return 1 if the word B follows side-adjacent letters without cell reuse, else 0.|Mark each matched cell for the current path only and unmark on failure.|A permanent visited set can block a later valid path.|Rejecting mismatched letters early avoids most branches.
+used
+fn match u index
+  if u < 0 || u >= n || used[u] == 1 || a[u] != b[index]
+    return 0
+  used[u] = 1
+  @Match letter {index+1} of {m} at cell {u}.|u|u,index
+  if index + 1 == m
+    return 1
+  if match(u - k, index + 1) == 1 || match(u + k, index + 1) == 1
+    return 1
+  if u % k > 0 && match(u - 1, index + 1) == 1
+    return 1
+  if u % k < k - 1 && match(u + 1, index + 1) == 1
+    return 1
+  used[u] = 0
+  @No continuation works. Release cell {u}.|u|u,index|||undo
+  return 0
+fn solve
+  var i = 0
+  while i < n
+    if match(i, 0) == 1
+      emit(1)
+      return
+    i += 1
+  emit(0)
+%% N-Queens|;4|1,3,0,2|k! · k²|k
+Place k queens without shared rows, columns or diagonals. Return the first solution as zero-based column indices per row or −1.|Try one column per row. Reject it when an earlier queen has equal column or equal horizontal and vertical separation.|Test both diagonal directions.|Checking only safe prefixes avoids exploring all kᵏ placements.
+path
+fn place row
+  if row == k
+    var t = 0
+    while t < k
+      emit(path[t])
+      t += 1
+    return 1
+  var col = 0
+  while col < k
+    var i = 0
+    while i < row
+      if path[i] == col || path[i] - col == row - i || col - path[i] == row - i
+        @Reject column {col}. It conflicts with row {i}.|row*k+col|row,col,i|path,row||error
+        break
+      i += 1
+    if i == row
+      path[row] = col
+      @Place a queen at row {row}, column {col}.|row*k+col|row,col|path,row+1
+      if place(row + 1) == 1
+        return 1
+      @Backtrack from row {row}.||row,col|path,row||undo
+    col += 1
+  return 0
+fn solve
+  if place(0) == 0
+    emit(-1)

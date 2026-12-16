@@ -1,0 +1,147 @@
+%% Fibonacci|;7|13|k|k
+Return F(k), where F(0)=0 and F(1)=1.|Fill a table from left to right. Each new term adds the two previous terms.|Handle k=0 before reading the second term.|Naive recursion repeats subproblems. Two rolling values can reduce space to O(1).
+dp
+fn solve
+  dp[0] = 0
+  dp[1] = 1
+  @Seed the table with the base values.|0,1|k|dp,k+1|0,2
+  var i = 2
+  while i <= k
+    dp[i] = dp[i - 1] + dp[i - 2]
+    @F({i}) = {dp[i-1]} + {dp[i-2]} = {dp[i]}.|i,i-1,i-2|i,value:dp[i]|dp,k+1|0,i
+    i += 1
+  emit(dp[k])
+%% Climbing stairs|;5|8|k|k
+How many sequences of one-step and two-step moves climb exactly k stairs?|A route ends with either a single or a double step. Add the counts at those prior stairs.|There is one way to climb zero stairs, the empty sequence.|Enumerating all paths takes exponential time.
+dp
+fn solve
+  dp[0] = 1
+  dp[1] = 1
+  @One route reaches each base state.|0,1|k|dp,k+1
+  var i = 2
+  while i <= k
+    dp[i] = dp[i - 1] + dp[i - 2]
+    @Stair {i} has {dp[i-1]} short-step and {dp[i-2]} long-step arrivals.|i,i-1,i-2|i,ways:dp[i]|dp,k+1|0,i
+    i += 1
+  emit(dp[k])
+%% House robber|2,7,9,3,1|12|n|n
+Find the largest sum possible without taking adjacent entries. Taking none is allowed.|For each prefix compare skipping the last entry against taking it with the best prefix two steps back.|Adding the previous best to the current value may select neighbors.|Testing every subset takes exponential time. Only two previous results are needed for a compact version.
+dp
+fn solve
+  var i = 1
+  while i <= n
+    var take = a[i - 1]
+    if i > 1
+      take += dp[i - 2]
+    var skip = dp[i - 1]
+    dp[i] = skip
+    if take > skip
+      dp[i] = take
+    @Take for {take} or skip for {skip}. Save {dp[i]}.|i,i-1,i-2|i,take,skip|dp,n+1|0,i
+    i += 1
+  emit(dp[n])
+%% Coin change|1,2,5;11|3|nk|k
+Make amount k using the fewest coins from A with unlimited supply. Return −1 if impossible.|For every amount try each possible last coin and add one to the smaller amount’s cost.|Use a sentinel greater than any valid answer, and keep dp[0] at zero.|Choosing the largest coin first fails for 1,3,4 with target 6.
+dp
+fn solve
+  var i = 1
+  while i <= k
+    dp[i] = k + 1
+    var j = 0
+    while j < n
+      var coin = a[j]
+      if coin <= i
+        if dp[i - coin] + 1 < dp[i]
+          dp[i] = dp[i - coin] + 1
+        @Try coin {coin} for amount {i}. Cost {k+1} means unreachable.|i,i-coin|i,coin,cost:dp[i]|dp,k+1|0,i
+      j += 1
+    i += 1
+  if dp[k] > k
+    emit(-1)
+  else
+    emit(dp[k])
+%% Edit distance|104,111,114,115,101;;114,111,115|3|nm + n + m|(n+1)(m+1)
+Return the fewest insertions, deletions and replacements to change A into B.|Each cell solves a pair of prefixes. Compare deleting, inserting and matching or replacing the final letters.|Initialize the empty row and column with their prefix lengths.|Memoization also works. A rolling two-row table reduces space.
+dp
+fn solve
+  var width = m + 1
+  var i = 0
+  while i <= n
+    var j = 0
+    while j <= m
+      var t = i * width + j
+      if i == 0 || j == 0
+        dp[t] = i + j
+        @An empty prefix needs {i+j} edits.|t|i,j,width|dp,(n+1)*width|0,t
+      else
+        dp[t] = dp[t - width - 1]
+        if a[i - 1] != b[j - 1]
+          dp[t] += 1
+        if dp[t - width] + 1 < dp[t]
+          dp[t] = dp[t - width] + 1
+        if dp[t - 1] + 1 < dp[t]
+          dp[t] = dp[t - 1] + 1
+        @Compare diagonal, above and left. Prefixes {i} and {j} need {dp[t]} edits.|t,t-width-1,t-width,t-1|i,j,width,cost:dp[t]|dp,(n+1)*width|0,t
+      j += 1
+    i += 1
+  emit(dp[n * width + m])
+%% Memoized Fibonacci|;7|13|k|k
+Return F(k) by caching solved calls.|Ask for smaller terms only when a value is missing.|Handle zero separately since it also represents an empty cache slot.|Tabulation avoids the recursion stack.
+dp
+fn fib x
+  if x < 2
+    dp[x] = x
+    @Base case F({x}) = {x}.|x|x|dp,k+1
+    return x
+  if dp[x] > 0
+    @Cache hit. Reuse F({x}) = {dp[x]}.|x|x|dp,k+1||found
+    return dp[x]
+  var first = fib(x - 1)
+  dp[x] = first + fib(x - 2)
+  @Store F({x}) = {dp[x]} for later calls.|x,x-1,x-2|x|dp,k+1|0,x
+  return dp[x]
+fn solve
+  emit(fib(k))
+%% Array insertion|5,8,3,7;2;6|5,8,6,3,7|n|n
+Insert the single B value before index k. Index n appends.|Copy the values into a buffer with one spare slot. Move the suffix from right to left.|Writing from left to right destroys unread values.|With spare capacity an in-place shift needs only one extra slot.
+cells
+fn solve
+  var i = 0
+  while i < n
+    cells[i] = a[i]
+    i += 1
+  while i > k
+    cells[i] = cells[i - 1]
+    i -= 1
+    @Move {cells[i]} right to open slot {i}.|i+1|i,k|cells,n+1||gap
+  cells[k] = b[0]
+  @Insert {b[0]} at {k}.|k|k|cells,n+1
+  i = 0
+  while i <= n
+    emit(cells[i])
+    i += 1
+%% Array deletion|5,8,3,7;1|5,3,7|n|1
+Remove index k and close the gap.|Move later values one place left.|Stop before reading beyond the end.|Deleting the last value needs no shifts.
+-
+fn solve
+  var i = k
+  @Remove {a[k]} from index {k}.|k|k,i|a,n||gap
+  while i + 1 < n
+    a[i] = a[i + 1]
+    i += 1
+    @Slide {a[i-1]} one slot left.|i-1|i,k|a,n||gap
+  i = 0
+  while i < n - 1
+    emit(a[i])
+    i += 1
+%% Updating elements|5,8,3,7;1;4|5,4,3,7|n|1
+Replace index k with the single B value and print the whole array.|Write directly at the chosen index.|Use an index from zero to n−1.|The write takes O(1). Printing all entries takes O(n).
+-
+fn solve
+  @Read the old value {a[k]} at {k}.|k|k
+  a[k] = b[0]
+  @Replace it with {a[k]}.|k|k
+  var i = 0
+  while i < n
+    emit(a[i])
+    i += 1

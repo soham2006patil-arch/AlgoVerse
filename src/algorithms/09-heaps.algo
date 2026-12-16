@@ -1,0 +1,296 @@
+%% Heap insertion|5,2,8,1,6;0|0,2,1,5,6,8|n log n|n
+Build a min heap by successive insertions, then insert k and output level order.|Place each value at the next leaf and swap upward while its parent is larger.|The parent of a zero-based slot i is floor((i−1)/2).|The final insertion alone takes O(log n). Bottom-up construction could build the initial heap in linear time.
+heap priority
+fn push size value rank
+  var i = size
+  heap[i] = value
+  priority[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|heap,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {priority[parent]} and {priority[i]}.|i,parent|i,parent|heap,size+1||compare
+    if priority[parent] <= priority[i]
+      break
+    heap[i] = heap[parent]
+    priority[i] = priority[parent]
+    heap[parent] = value
+    priority[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|heap,size+1||swap
+    i = parent
+  return size + 1
+fn solve
+  var size = 0
+  while size < n
+    size = push(size, a[size], a[size])
+  size = push(size, k, k)
+  var i = 0
+  while i < size
+    emit(heap[i])
+    i += 1
+%% Kth largest element|3,2,1,5,6,4;2|5|n log(k+1)|k
+Return the kth largest value including duplicate occurrences.|Keep the k largest values in a min heap. Its root is the smallest of those winners.|Remove the smallest only when capacity is exceeded.|Sorting every element costs O(n log n).
+heap priority
+fn push size value rank
+  var i = size
+  heap[i] = value
+  priority[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|heap,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {priority[parent]} and {priority[i]}.|i,parent|i,parent|heap,size+1||compare
+    if priority[parent] <= priority[i]
+      break
+    heap[i] = heap[parent]
+    priority[i] = priority[parent]
+    heap[parent] = value
+    priority[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|heap,size+1||swap
+    i = parent
+  return size + 1
+fn pop size
+  size -= 1
+  heap[0] = heap[size]
+  priority[0] = priority[size]
+  var i = 0
+  @Replace the extracted root with the last leaf.|0|size|heap,size
+  while 2 * i + 1 < size
+    var child = 2 * i + 1
+    if child + 1 < size && priority[child + 1] < priority[child]
+      child += 1
+    @Check the higher-priority child.|i,child|i,child|heap,size||compare
+    if priority[i] <= priority[child]
+      break
+    var value = heap[i]
+    var rank = priority[i]
+    heap[i] = heap[child]
+    priority[i] = priority[child]
+    heap[child] = value
+    priority[child] = rank
+    @Swap with the child to restore heap order.|i,child|i,child|heap,size||swap
+    i = child
+  return size
+fn solve
+  var size = 0
+  var i = 0
+  while i < n
+    size = push(size, a[i], a[i])
+    if size > k
+      size = pop(size)
+    i += 1
+  emit(heap[0])
+%% Top K frequent elements|1,1,1,2,2,3;2|1,2|n + R log(R+1)|R
+Output the k most frequent values, smaller value first on ties. R is the 199 possible keys.|Count occurrences and give frequent values lower priority numbers. Use the value to break ties.|Count separate keys before checking k.|Scanning for the next winner repeatedly would cost O(kR).
+heap priority freq
+fn push size value rank
+  var i = size
+  heap[i] = value
+  priority[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|heap,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {priority[parent]} and {priority[i]}.|i,parent|i,parent|heap,size+1||compare
+    if priority[parent] <= priority[i]
+      break
+    heap[i] = heap[parent]
+    priority[i] = priority[parent]
+    heap[parent] = value
+    priority[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|heap,size+1||swap
+    i = parent
+  return size + 1
+fn pop size
+  size -= 1
+  heap[0] = heap[size]
+  priority[0] = priority[size]
+  var i = 0
+  @Replace the extracted root with the last leaf.|0|size|heap,size
+  while 2 * i + 1 < size
+    var child = 2 * i + 1
+    if child + 1 < size && priority[child + 1] < priority[child]
+      child += 1
+    @Check the higher-priority child.|i,child|i,child|heap,size||compare
+    if priority[i] <= priority[child]
+      break
+    var value = heap[i]
+    var rank = priority[i]
+    heap[i] = heap[child]
+    priority[i] = priority[child]
+    heap[child] = value
+    priority[child] = rank
+    @Swap with the child to restore heap order.|i,child|i,child|heap,size||swap
+    i = child
+  return size
+fn solve
+  var i = 0
+  while i < n
+    freq[a[i] + 99] += 1
+    i += 1
+  var size = 0
+  i = 0
+  while i < 199
+    if freq[i] > 0
+      size = push(size, i - 99, i - 200 * freq[i])
+    i += 1
+  while count < k
+    emit(heap[0])
+    size = pop(size)
+%% Merge K sorted lists|1,4,7,2,5,8,3,6,9;3|1,2,3,4,5,6,7,8,9|n log(k+1)|k
+Merge k equal-length sorted lists stored consecutively in A. Output one sorted sequence.|Heap entries are indices, prioritized by value. Replace the winner with the next index from its own list.|Stop advancing at a list boundary.|Scanning all k heads per output takes O(nk).
+heap priority
+fn push size value rank
+  var i = size
+  heap[i] = value
+  priority[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|heap,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {priority[parent]} and {priority[i]}.|i,parent|i,parent|heap,size+1||compare
+    if priority[parent] <= priority[i]
+      break
+    heap[i] = heap[parent]
+    priority[i] = priority[parent]
+    heap[parent] = value
+    priority[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|heap,size+1||swap
+    i = parent
+  return size + 1
+fn pop size
+  size -= 1
+  heap[0] = heap[size]
+  priority[0] = priority[size]
+  var i = 0
+  @Replace the extracted root with the last leaf.|0|size|heap,size
+  while 2 * i + 1 < size
+    var child = 2 * i + 1
+    if child + 1 < size && priority[child + 1] < priority[child]
+      child += 1
+    @Check the higher-priority child.|i,child|i,child|heap,size||compare
+    if priority[i] <= priority[child]
+      break
+    var value = heap[i]
+    var rank = priority[i]
+    heap[i] = heap[child]
+    priority[i] = priority[child]
+    heap[child] = value
+    priority[child] = rank
+    @Swap with the child to restore heap order.|i,child|i,child|heap,size||swap
+    i = child
+  return size
+fn solve
+  var width = n / k
+  var size = 0
+  var i = 0
+  while i < n
+    size = push(size, i, a[i])
+    i += width
+  while size > 0
+    var index = heap[0]
+    emit(a[index])
+    @Index {index} holds the smallest head, {a[index]}.|0|index,width|heap,size
+    size = pop(size)
+    index += 1
+    if index % width != 0
+      size = push(size, index, a[index])
+%% Running median|5,2,8,1|10,7,10,7|n log n|n
+Output twice the median after each insertion to preserve exact halves.|A max heap holds the lower half and a min heap holds the upper half. Rebalance to keep one extra lower item at most.|On odd counts double the lower root. On even counts add the two roots.|Sorting every prefix separately costs O(n² log n).
+heap priority upper ranks
+fn push size value rank
+  var i = size
+  heap[i] = value
+  priority[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|heap,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {priority[parent]} and {priority[i]}.|i,parent|i,parent|heap,size+1||compare
+    if priority[parent] <= priority[i]
+      break
+    heap[i] = heap[parent]
+    priority[i] = priority[parent]
+    heap[parent] = value
+    priority[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|heap,size+1||swap
+    i = parent
+  return size + 1
+fn pop size
+  size -= 1
+  heap[0] = heap[size]
+  priority[0] = priority[size]
+  var i = 0
+  @Replace the extracted root with the last leaf.|0|size|heap,size
+  while 2 * i + 1 < size
+    var child = 2 * i + 1
+    if child + 1 < size && priority[child + 1] < priority[child]
+      child += 1
+    @Check the higher-priority child.|i,child|i,child|heap,size||compare
+    if priority[i] <= priority[child]
+      break
+    var value = heap[i]
+    var rank = priority[i]
+    heap[i] = heap[child]
+    priority[i] = priority[child]
+    heap[child] = value
+    priority[child] = rank
+    @Swap with the child to restore heap order.|i,child|i,child|heap,size||swap
+    i = child
+  return size
+fn addHigh size value rank
+  var i = size
+  upper[i] = value
+  ranks[i] = rank
+  @Insert {value} at the next leaf with priority {rank}.|i|i,rank|upper,size+1
+  while i > 0
+    var parent = (i - 1) >> 1
+    @Compare priorities {ranks[parent]} and {ranks[i]}.|i,parent|i,parent|upper,size+1||compare
+    if ranks[parent] <= ranks[i]
+      break
+    upper[i] = upper[parent]
+    ranks[i] = ranks[parent]
+    upper[parent] = value
+    ranks[parent] = rank
+    @Rise toward the root.|i,parent|i,parent|upper,size+1||swap
+    i = parent
+  return size + 1
+fn removeHigh size
+  size -= 1
+  upper[0] = upper[size]
+  ranks[0] = ranks[size]
+  var i = 0
+  @Replace the extracted root with the last leaf.|0|size|upper,size
+  while 2 * i + 1 < size
+    var child = 2 * i + 1
+    if child + 1 < size && ranks[child + 1] < ranks[child]
+      child += 1
+    @Check the higher-priority child.|i,child|i,child|upper,size||compare
+    if ranks[i] <= ranks[child]
+      break
+    var value = upper[i]
+    var rank = ranks[i]
+    upper[i] = upper[child]
+    ranks[i] = ranks[child]
+    upper[child] = value
+    ranks[child] = rank
+    @Swap with the child to restore heap order.|i,child|i,child|upper,size||swap
+    i = child
+  return size
+fn solve
+  var lo = 0
+  var hi = 0
+  var i = 0
+  while i < n
+    var value = a[i]
+    if lo == 0 || value <= heap[0]
+      lo = push(lo, value, -value)
+    else
+      hi = addHigh(hi, value, value)
+    if lo > hi + 1
+      hi = addHigh(hi, heap[0], heap[0])
+      lo = pop(lo)
+    if hi > lo
+      lo = push(lo, upper[0], -upper[0])
+      hi = removeHigh(hi)
+    if lo > hi
+      emit(2 * heap[0])
+    else
+      emit(heap[0] + upper[0])
+    @After {i+1} values the median is {output[count-1]/2}.|0|lo,hi|heap,lo
+    i += 1
