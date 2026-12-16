@@ -100,16 +100,17 @@ export function memoryTrace(id: number, input: Input) {
     if (linked) {
       const { current, previous, next } = f.vars
       blocks.forEach((b, i) => (b.active = i === current))
-      blocks[current].next = previous === -1 ? null : address(previous)
-      save(
-        'Redirect a pointer',
-        'Save the next address, then set ' +
-          hex(address(current)) +
-          '.next to ' +
-          ref('previous', previous).value +
-          '.',
-        [ref('current', current), ref('previous', previous), ref('saved next', next)],
-      )
+      const locals = [ref('current', current), ref('previous', previous), ref('saved next', next)]
+      if (f.mode === 'save') {
+        save('Save next', 'Remember ' + locals[2].value + ' before overwriting the link.', locals)
+      } else {
+        blocks[current].next = previous === -1 ? null : address(previous)
+        save(
+          'Redirect a pointer',
+          'Set ' + hex(address(current)) + '.next to ' + locals[1].value + '.',
+          locals,
+        )
+      }
     } else {
       blocks.forEach((b, i) => {
         b.active = f.active.includes(i)
@@ -142,7 +143,12 @@ export function memoryTrace(id: number, input: Input) {
     }
   } else if (n) {
     blocks = []
-    save('Release array', 'Free the entire block and clear the base pointer.', [ref('base', -1)], output)
+    save(
+      'Release array',
+      'Free the entire block and clear the base pointer.',
+      [ref('base', -1)],
+      output,
+    )
   }
   return frames
 }

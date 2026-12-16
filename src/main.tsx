@@ -24,6 +24,7 @@ import { registry, difficulty, levels } from './content/modules'
 import { lessons, group } from './engine/input'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
+import logo from './assets/algoverse.png'
 import './styles.css'
 import { Labs } from './labs/Labs'
 import { scenarios } from './labs/memoryTrace'
@@ -140,11 +141,7 @@ function Header() {
     <header>
       <div className="wrap nav">
         <Link to="/" className="logo">
-          <svg width="34" height="36" viewBox="0 0 36 36" fill="currentColor">
-            <path d="M2 10Q0 9 2 8L17 1Q18 0.5 19 1L34 8Q36 9 34 10L19 17Q18 17.5 17 17Z" />
-            <path d="M2 17 7 14.7 18 20 29 14.7 34 17Q36 18 34 19L19 26Q18 26.5 17 26L2 19Q0 18 2 17Z" />
-            <path d="M2 26 7 23.7 18 29 29 23.7 34 26Q36 27 34 28L19 35Q18 35.5 17 35L2 28Q0 27 2 26Z" />
-          </svg>
+          <img src={logo} alt="" width="42" height="32" />
           AlgoVerse
         </Link>
         <nav className={menu ? 'open' : ''}>
@@ -371,12 +368,16 @@ function Learning() {
                 )}
               </div>
             )}
-            <Workspace key={pathname} id={p.id} related={!!concept} />
+            <Workspace key={pathname} id={p.id} related={!!concept} levelOrder={concept?.levelOrder} />
             <div className="flex flex-wrap justify-between mt-6 gap-3">
               <Link className="btn" to={m.path}>
                 Back to {m.title}
               </Link>
-              {concept && p.id < 70 ? (
+              {p.id === 76 ? (
+                <Link className="btn primary" to={problem(54)}>
+                  Apply it in Running median <ArrowRight size={16} />
+                </Link>
+              ) : concept && p.id < 70 ? (
                 <Link className="btn primary" to={problem(p.id)}>
                   Open solved problem <ArrowRight size={16} />
                 </Link>

@@ -22,6 +22,10 @@ export function question(id: number, now: Frame, next: Frame) {
       now.result.length,
     )
   }
+  if (id === 76 && now.mode === 'compare')
+    return ask('What happens to this parent and child?', next.mode === 'swap' ? 'Swap them' : 'Keep them in place', ['Swap them','Keep them in place'])
+  if (id === 76 && next.mode === 'compare')
+    return value('Which parent index will be checked?', next.vars.parent, next.vars.child)
   if (id === 10 && now.mode === 'compare') {
     return ask(
       'Will these neighbors swap on the next step?',
@@ -45,8 +49,14 @@ export function question(id: number, now: Frame, next: Frame) {
     if (next.vars.v !== undefined)
       return value('Which neighbor is considered at the next step?', next.vars.v, now.vars.v)
   }
-  if (id === 17 && next.vars.current !== undefined)
-    return value('Which node index will redirect its next pointer?', next.vars.current, now.vars.current)
+  if (id === 17 && next.mode === 'save')
+    return value('Which next index will be saved?', next.vars.next, now.vars.next)
+  if (id === 17 && next.mode === 'reverse')
+    return value(
+      'Which index will the current node point to? Use −1 for null.',
+      next.vars.previous,
+      now.vars.next,
+    )
   if (id === 64 && next.vars.col !== undefined) {
     const choices = ['Conflict', 'Place queen', 'Undo placement']
     return ask(
@@ -74,7 +84,15 @@ export function question(id: number, now: Frame, next: Frame) {
       ['Yes', 'No'],
     )
   }
-  if (next.values.length !== now.values.length && [4, 5, 10].includes(group(id))) {
+  if (id === 27)
+    return value(
+      'How many items will the outgoing stack hold?',
+      next.extra.outgoing.length,
+      now.extra.outgoing?.length ?? 0,
+    )
+  if (group(id) === 4 && next.values.length !== now.values.length)
+    return value('How many items will the stack hold?', next.values.length, now.values.length)
+  if (next.values.length !== now.values.length && [5, 10].includes(group(id))) {
     return value('How many slots will the next diagram display?', next.values.length, now.values.length)
   }
   const vars = Object.keys(next.vars).filter((key) => key !== 'k' && next.vars[key] !== now.vars[key])

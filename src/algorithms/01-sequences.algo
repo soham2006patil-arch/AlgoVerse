@@ -82,7 +82,7 @@ fn solve
     if a[i] > level
       level = a[i]
     water += level - a[i]
-    @Wall {a[i]} holds {level - a[i]} below level {level}.|i|level,water,left,right
+    @Wall {a[i]} holds {level - a[i]} below level {level}.|i|i,level,water,left,right
   emit(water)
 %% Linear search|4,8,12,16,23,42,55;23|4|n|1
 Find the first index of k or return −1.|Inspect values in order and stop at the first match.|Index zero is a valid result.|No preprocessing is needed, even on unsorted data.

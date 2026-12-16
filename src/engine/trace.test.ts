@@ -109,3 +109,68 @@ test('each module and concept has a distinct definition and example', () => {
     expect(topic.definition).not.toEqual(topic.example)
   }
 })
+
+test.each([
+  [0, [4, 2, 1, 3, 6, 5, 7]],
+  [1, [1, 2, 3, 4, 5, 6, 7]],
+  [2, [1, 3, 2, 5, 7, 6, 4]],
+] as const)('tree traversal %i highlights each visit in output order', (order, expected) => {
+  const tree = lessons[45].sample[0]
+  const visits = simulate(45, [tree, order, []]).filter((frame) => frame.mode === 'visit')
+  expect(visits.map((frame) => tree[frame.active[0]])).toEqual(expected)
+  visits.forEach((frame, i) => expect(frame.result).toEqual(expected.slice(0, i + 1)))
+})
+
+test('stack rejects overflow and underflow without moving duplicate values', () => {
+  const steps = simulate(20, [[5, 5, 8, 0, 0, 0], 2, []])
+  expect(steps[3].ids).toEqual([0, 1])
+  expect(steps[4].ids).toEqual([0])
+  expect(steps.at(-1)!.extra.popped).toEqual([1, 0])
+  expect(steps.at(-1)!.result).toEqual([-2, 5, 5, -1])
+  const mins = simulate(22, [[4, 3, 3, 0, 0, 0, 0], 0, []])
+  expect(mins[4].extra.minima).toEqual([4, 3])
+  expect(mins[5].extra.minima).toEqual([4])
+  expect(mins[7].mode).toBe('empty')
+})
+
+test('the two stacks preserve item identities through transfers', () => {
+  const commands = [8, 8, 0, 5, 0, 0, 0]
+  const steps = simulate(27, [commands, 0, []])
+  for (const { extra } of steps.slice(1)) {
+    expect(extra.inIds.map((i) => commands[i])).toEqual(extra.incoming)
+    expect(extra.outIds.map((i) => commands[i])).toEqual(extra.outgoing)
+  }
+  expect(steps[4].extra.outIds).toEqual([1, 0])
+  expect(steps[5].extra.outIds).toEqual([1])
+})
+
+test('water depth and histogram area match the algorithms on each step', () => {
+  for (const f of simulate(4).slice(1, -1)) {
+    expect(f.extra.depths.reduce((sum, h) => sum + h, 0)).toBe(f.vars.water)
+  }
+  expect(simulate(4).at(-1)!.extra.depths).toEqual([0, 2, 4, 1, 2, 0])
+  expect(simulate(24).at(-1)!.extra.rectangle).toEqual([2, 4, 5])
+})
+
+test('max heap construction and insertion preserve each item and restore parent order', () => {
+  for (const [values, k] of [
+    [[], -9],
+    [[9, 4, 7], 4],
+    [[50, 30, 40, 10, 20, 35], 60],
+    [[-8, -2, -2, -9, -3], -4],
+    [[2, 4, 9, 1, 5, 7, 6, 8, 9, 0, 3, 4], 99],
+  ] as [number[], number][]) {
+    const frames = simulate(76, [values, k, []])
+    const all = [...values, k]
+    const ordered = (a: number[]) => a.every((v, i) => !i || a[(i - 1) >> 1] >= v)
+    for (const frame of frames) {
+      expect(frame.ids.map((i) => all[i])).toEqual(frame.values)
+      expect(new Set(frame.ids).size).toBe(frame.values.length)
+      if (frame.mode === 'insert') expect(ordered(frame.values.slice(0, -1))).toBe(true)
+    }
+    const end = frames.at(-1)!
+    expect(ordered(end.result)).toBe(true)
+    expect(end.result).toEqual(end.values)
+    expect(end.result[0]).toBe(Math.max(...all))
+  }
+})

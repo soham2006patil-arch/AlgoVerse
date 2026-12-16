@@ -7,6 +7,7 @@ import {
   parse,
   randomInput,
   graph,
+  group,
   fields,
   draft,
   constraints,
@@ -62,10 +63,29 @@ function MatrixEditor({ form, set, id }: { form: Draft; set: (form: Draft) => vo
     </details>
   )
 }
-export function Inputs({ id, apply }: { id: number; apply: (input: Input) => void }) {
-  const [form, set] = useState(() => draft(id, lessons[id].sample)),
+const traversalOrders = ['Preorder', 'Inorder', 'Postorder', 'Level order']
+const traversalRules = [
+  'Root → Left → Right',
+  'Left → Root → Right',
+  'Left → Right → Root',
+  'Top to bottom, left to right',
+]
+
+export function Inputs({
+  id,
+  apply,
+  initial = lessons[id].sample,
+}: {
+  id: number
+  apply: (input: Input) => void
+  initial?: Input
+}) {
+  const [form, set] = useState(() => draft(id, initial)),
     [error, fail] = useState('')
   const labels = fields(id)
+  function preset(values: Draft) {
+    run(id === 45 ? [values[0], form[1], values[2]] : values)
+  }
   function run(values: Draft) {
     set(values)
     try {
@@ -85,8 +105,23 @@ export function Inputs({ id, apply }: { id: number; apply: (input: Input) => voi
       }}
     >
       <div className="flex gap-2 items-end flex-wrap">
-        {labels.map(
-          (label, i) =>
+        {labels.map((label, i) =>
+          id === 45 && i === 1 ? (
+            <label key={i}>
+              {label}
+              <select
+                aria-label={label}
+                value={form[1]}
+                onChange={(e) => run([form[0], e.target.value, form[2]])}
+              >
+                {traversalOrders.map((order, value) => (
+                  <option key={order} value={value}>
+                    {order}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
             label && (
               <label key={i} className={i === 1 ? 'param' : 'grow'}>
                 {label}
@@ -113,7 +148,8 @@ export function Inputs({ id, apply }: { id: number; apply: (input: Input) => voi
                   }}
                 />
               </label>
-            ),
+            )
+          ),
         )}
         <button className="btn primary">Apply</button>
         <button
@@ -121,7 +157,7 @@ export function Inputs({ id, apply }: { id: number; apply: (input: Input) => voi
           title="Random input"
           aria-label="Random input"
           className="btn icon"
-          onClick={() => run(draft(id, randomInput(id)))}
+          onClick={() => preset(draft(id, randomInput(id)))}
         >
           <Shuffle size={16} />
         </button>
@@ -130,14 +166,14 @@ export function Inputs({ id, apply }: { id: number; apply: (input: Input) => voi
           title="Reset example"
           aria-label="Reset example"
           className="btn icon"
-          onClick={() => run(draft(id, lessons[id].sample))}
+          onClick={() => preset(draft(id, lessons[id].sample))}
         >
           <RotateCcw size={16} />
         </button>
       </div>
       <div className="flex flex-wrap items-center justify-between text-xs muted mt-2 gap-2 leading-5">
         <span>{constraints(id)}</span>
-        <button type="button" className="accent" onClick={() => run(checks[id].draft)}>
+        <button type="button" className="accent" onClick={() => preset(checks[id].draft)}>
           Try edge case
         </button>
       </div>
@@ -184,10 +220,11 @@ function Visual({
   prediction?: Frame[]
 }) {
   const data = lessons[id]
+  const specialized = [3, 4].includes(group(id)) || [4, 25, 27, 76].includes(id)
   return (
     <section className="card visual">
       <div className="panelHead">
-        <h4>{data.title}</h4>
+        <h4>{id === 45 ? traversalOrders[input[1]] + ' · ' + traversalRules[input[1]] : data.title}</h4>
         <span className="counter">
           {f.id + 1}
           {!independent ? ' / ' + (p.end + 1) : ''}
@@ -198,28 +235,30 @@ function Visual({
         id={id}
         input={input}
         f={f}
-        duration={Math.min(0.34, 0.66 / p.speed)}
+        duration={specialized ? Math.min(0.62, 0.8 / p.speed) : Math.min(0.34, 0.66 / p.speed)}
       />
-      <div className="legend">
-        {[
-          ['', 'Value'],
-          ['amber', 'Active'],
-          ['green', 'Done'],
-          ['purple', 'Pointer'],
-          ...([6, 7, 8, 32].includes(id)
-            ? [['gray', 'Excluded']]
-            : id === 14
-              ? [['cyan', 'Pivot']]
-              : id === 64
-                ? [['red', 'Conflict']]
-                : []),
-        ].map(([c, label]) => (
-          <span key={c}>
-            <i className={c} />
-            {label}
-          </span>
-        ))}
-      </div>
+      {!specialized && (
+        <div className="legend">
+          {[
+            ['', 'Value'],
+            ['amber', 'Active'],
+            ['green', 'Done'],
+            ['purple', 'Pointer'],
+            ...([6, 7, 8, 32].includes(id)
+              ? [['gray', 'Excluded']]
+              : id === 14
+                ? [['cyan', 'Pivot']]
+                : id === 64
+                  ? [['red', 'Conflict']]
+                  : []),
+          ].map(([c, label]) => (
+            <span key={c}>
+              <i className={c} />
+              {label}
+            </span>
+          ))}
+        </div>
+      )}
       {!independent && !prediction && <Controls p={p} />}
       {prediction && (
         <Prediction key={p.index + JSON.stringify(input)} id={id} frames={prediction} p={p} />
@@ -247,7 +286,7 @@ function Example({ id, input }: { id: number; input: Input }) {
         (v, i) =>
           labels[i] && (
             <span key={i}>
-              {labels[i]} = {v || '∅'}{' '}
+              {labels[i]} = {id === 45 && i === 1 ? traversalOrders[Number(v)] : v || '∅'}{' '}
             </span>
           ),
       )}
@@ -314,15 +353,17 @@ export function Workspace({
   id,
   compact = false,
   related = false,
+  levelOrder = false,
   practice = false,
 }: {
   id: number
   compact?: boolean
   related?: boolean
+  levelOrder?: boolean
   practice?: boolean
 }) {
   const p = lessons[id]
-  const [input, set] = useState(p.sample)
+  const [input, set] = useState<Input>(() => (levelOrder ? [p.sample[0], 3, p.sample[2]] : p.sample))
   const [predict, practiceMode] = useState(practice)
   const [code, toggle] = useState(!compact)
   const frames = useMemo(() => simulate(id, input), [id, input])
@@ -358,6 +399,7 @@ export function Workspace({
         </button>
       </div>
       <Inputs
+        initial={input}
         id={id}
         apply={(v) => {
           simulate(id, v)

@@ -159,3 +159,67 @@ test('topic definitions and examples are accessible from the catalog and lessons
   await expect(definition).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
+
+test('tree traversal selector updates playback and keeps the custom tree', async ({ page }) => {
+  await page.goto('/#/modules/trees/concept/inorder-preorder-and-postorder-traversal')
+  const order = page.getByLabel('Traversal order')
+  const timeline = page.getByLabel('Timeline')
+  await expect(order).toHaveValue('1')
+  await page.getByLabel('Level order', { exact: true }).fill('8,3,9,-100,5')
+  for (const [label, result] of [
+    ['Preorder', '8, 3, 5, 9'],
+    ['Inorder', '3, 5, 8, 9'],
+    ['Postorder', '5, 3, 9, 8'],
+  ]) {
+    await order.selectOption({ label })
+    await expect(timeline).toHaveValue('0')
+    await expect(page.locator('.visual h4').first()).toContainText(label)
+    await timeline.press('End')
+    await expect(page.locator('.result')).toHaveText('Output ' + result)
+  }
+  await page.getByLabel('Random input').click()
+  await expect(order).toHaveValue('2')
+  await page.goto('/#/modules/trees/concept/level-order-traversal')
+  await expect(order).toHaveValue('3')
+  await timeline.press('End')
+  await expect(page.locator('.result')).toHaveText('Output 4, 2, 6, 1, 3, 5, 7')
+})
+
+test('FIFO follows equal values through enqueue, dequeue, rewind and underflow', async ({ page }) => {
+  await page.goto('/#/modules/queue/concept/fifo-principle')
+  const commands = page.getByRole('textbox', { name: 'Commands' })
+  await commands.fill('7,7,0,8,0,0,0')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  const next = page.getByLabel('Next step')
+  const lane = page.locator('.queueLane')
+  const removed = page.locator('.queueHistory .queueTile')
+  await expect(lane).toHaveText('Empty queue')
+  await next.click()
+  await expect(lane.locator('.queueFront')).toBeVisible()
+  await expect(lane.locator('.queueRear')).toBeVisible()
+  await next.click()
+  await expect(lane.locator('small')).toHaveText(['#0', '#1'])
+  await next.click()
+  await expect(lane.locator('small')).toHaveText(['#1'])
+  await expect(removed).toHaveText(['7'])
+  await page.getByLabel('Previous step').click()
+  await expect(removed).toHaveCount(0)
+  await next.click()
+  await next.click()
+  await expect(lane.locator('.queueTile')).toHaveText(['7', '8'])
+  await page.getByLabel('Timeline').press('End')
+  await page.getByLabel('Previous step').click()
+  await expect(lane).toContainText('returns −1')
+  await expect(removed).toHaveText(['7', '7', '8'])
+  await page.setViewportSize({ width: 360, height: 740 })
+  for (const concept of ['enqueue', 'dequeue']) {
+    await page.goto('/#/modules/queue/concept/' + concept)
+    await commands.fill('1,2,3,4,5,6,7,8,9,10,11,12,13,14')
+    await page.getByRole('button', { name: 'Apply' }).click()
+    await page.getByLabel('Timeline').press('End')
+    await expect(lane.locator('.queueSlot')).toHaveCount(14)
+    await expect
+      .poll(() => page.locator('.queueView').evaluate((el) => el.scrollWidth <= el.clientWidth))
+      .toBe(true)
+  }
+})

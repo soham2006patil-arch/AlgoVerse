@@ -59,6 +59,16 @@ export function simulate(id: number, input: Input = lessons[id].sample) {
       if (buffers.queue) extra.queue = buffers.queue.slice(vars.front, vars.rear)
       resolved = extra.seen?.flatMap((v, i) => (v ? [i] : [])) ?? []
     }
+    if (id === 4 && vars.i != null) {
+      extra.depths = prev?.extra.depths?.slice() ?? a.map(() => 0)
+      extra.depths[vars.i] = vars.level - a[vars.i]
+    }
+    if (id === 22 && buffers.minima) extra.minima = buffers.minima.slice(0, values.length)
+    if (id === 24 && prev) {
+      extra.rectangle = prev.extra.rectangle ?? []
+      if (mode === 'pop' && vars.height * vars.width === vars.best)
+        extra.rectangle = [vars.i - vars.width, vars.i, vars.height]
+    }
     if (id === 54 && vars.lo != null && buffers.upper) extra.upper = buffers.upper.slice(0, vars.hi)
     if (id === 45 && mode !== 'start') resolved = prev?.done.slice() ?? []
     if (id === 45 && active.length && result.length > (prev?.result.length ?? 0))
@@ -71,6 +81,12 @@ export function simulate(id: number, input: Input = lessons[id].sample) {
     if (id === 27 && buffers.incoming) {
       extra.incoming = buffers.incoming.slice(0, vars.x)
       extra.outgoing = buffers.outgoing.slice(0, vars.y)
+      // Track the originating command even when two items have equal values.
+      extra.inIds = prev?.extra.inIds?.slice() ?? []
+      extra.outIds = prev?.extra.outIds?.slice() ?? []
+      if (mode === 'push') extra.inIds.push(vars.i)
+      if (mode === 'transfer') extra.outIds.push(extra.inIds.pop()!)
+      if (mode === 'dequeue') extra.outIds.pop()
     }
     if (id === 29 && buffers.queue)
       extra.deque = Array.from(
@@ -78,8 +94,24 @@ export function simulate(id: number, input: Input = lessons[id].sample) {
         (_, i) => buffers.queue[(vars.front + i) % k],
       )
     if (id === 43 && buffers.freq)
-      for (let i = 65; i <= 122; i++) if (buffers.freq[i]) vars[String.fromCharCode(i)] = buffers.freq[i]
-    if (id === 13 || group(id) === 10 || group(id) === 4 || group(id) === 5 || id >= 71) {
+      for (let i = 65; i <= 122; i++)
+        if (buffers.freq[i]) vars[String.fromCharCode(i)] = buffers.freq[i]
+    if (id === 76) {
+      // Keep the same node attached to its value across swaps, including duplicate keys.
+      if (mode === 'insert') ids = [...ids, a.length]
+      if (mode === 'swap') {
+        const { parent, child } = vars
+        ids = ids.slice()
+        ;[ids[parent], ids[child]] = [ids[child], ids[parent]]
+      }
+    } else if (id === 20 || id === 22) {
+      const old = prev?.ids ?? []
+      if (id === 22 && vars.i != null) mode = a[vars.i] ? 'push' : old.length ? 'pop' : 'empty'
+      ids = old.slice(0, values.length)
+      extra.popped = prev?.extra.popped?.slice() ?? []
+      if (values.length > old.length) ids.push(vars.i)
+      if (values.length < old.length) extra.popped.push(old[old.length - 1])
+    } else if (id === 13 || group(id) === 10 || group(id) === 4 || group(id) === 5 || id >= 71) {
       const old = prev?.values ?? original,
         keys = prev?.ids ?? ids,
         used = new Set<number>()
@@ -145,6 +177,7 @@ export function simulate(id: number, input: Input = lessons[id].sample) {
   )
   const end = frames.at(-1)!
   end.extra = { ...last.extra }
+  if (id === 25) end.vars = { ...last.vars }
   if ([16, 17, 19].includes(id)) {
     end.extra.links = result.map((_, i) => (i === result.length - 1 ? -1 : i + 1))
     end.ids =

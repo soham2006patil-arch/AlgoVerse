@@ -19,7 +19,7 @@ export type Lesson = {
 }
 export const lessons = data as unknown as Lesson[]
 export const group = (id: number) =>
-  id === 75 ? 3 : id === 74 ? 9 : id === 70 ? 13 : id > 70 ? 0 : Math.floor(id / 5)
+  id === 76 ? 10 : id === 75 ? 3 : id === 74 ? 9 : id === 70 ? 13 : id > 70 ? 0 : Math.floor(id / 5)
 export const isText = (id: number) => [21, 35, 42, 43, 44, 63, 69].includes(id)
 export const scalar = (id: number) => [30, 31, 33, 34, 64, 65, 66, 70].includes(id)
 export const graph = (id: number) => [55, 56, 58, 59].includes(id)
@@ -64,7 +64,7 @@ export function fields(id: number) {
     40: 'Window',
     41: 'Window',
     43: 'Changes',
-    45: 'Order (0–3)',
+    45: 'Traversal order',
     50: 'Insert',
     51: 'Rank',
     52: 'Top k',
@@ -80,6 +80,7 @@ export function fields(id: number) {
     72: 'Index',
     73: 'Index',
     74: 'Delete index',
+    76: 'Insert',
   }
   return [
     scalar(id)
@@ -146,8 +147,9 @@ export function limits(id: number) {
           ? 15
           : (maxN[id] ?? (group(id) === 3 ? 8 : group(id) === 10 ? 12 : 14))
   const min = [0, 3, 28, 29, 40, 41, 51, 52, 53, 57, 61, 62, 63, 68, 72, 73].includes(id) ? 1 : 0
-  const positive = [20, 26, 19, 29, 40, 41, 51, 52, 53, 28, 57, 63, 64, 62, 34].includes(id) || graph(id)
-  const low = positive ? 1 : id === 18 ? -1 : maxK[id] !== undefined || id >= 71 ? 0 : -99
+  const positive =
+    [20, 26, 19, 29, 40, 41, 51, 52, 53, 28, 57, 63, 64, 62, 34].includes(id) || graph(id)
+  const low = positive ? 1 : id === 18 ? -1 : maxK[id] !== undefined || (id >= 71 && id <= 74) ? 0 : -99
   const high = graph(id) ? 6 : (maxK[id] ?? 99)
   return { min, max, low, high }
 }
@@ -174,7 +176,7 @@ export function constraints(id: number) {
                     : [4, 20, 22, 24, 25, 26, 27].includes(id)
                       ? 'values (0–99)'
                       : 'integers (−99…99)'),
-    k && k + ' ' + low + '…' + high,
+    k && id !== 45 && k + ' ' + low + '…' + high,
     sorted(id) && 'sorted ascending',
     id === 8 && 'distinct, rotated ascending',
     [60, 61, 62].includes(id) && 'distinct',
@@ -327,5 +329,6 @@ export function randomInput(id: number): Input {
     if (sorted(id)) a.sort((x, y) => x - y)
     if (id === 52) a[1] = a[0] + 1
   }
+  if (id === 76) return [a.sort((x, y) => y - x), rand(90) + 1, []]
   return [a, [5, 6, 7, 32].includes(id) ? a[rand(a.length)] : k, b]
 }

@@ -75,8 +75,11 @@ test.each(scenarios)('$name keeps addresses valid and releases heap allocations'
 test('linked nodes stay put during reversal and stack unwinds', () => {
   const reversed = memoryTrace(17, [[1, 2, 3], 0, []])
   expect(reversed[0].blocks[0].next).toBe(reversed[0].blocks[1].address)
-  expect(reversed[1].blocks[0].next).toBe(null)
-  expect(reversed[3].blocks[2].next).toBe(reversed[0].blocks[1].address)
+  const saved = reversed.filter((f) => f.action === 'Save next')
+  const edits = reversed.filter((f) => f.action === 'Redirect a pointer')
+  expect(saved[0].blocks[0].next).toBe(reversed[0].blocks[1].address)
+  expect(edits[0].blocks[0].next).toBe(null)
+  expect(edits[2].blocks[2].next).toBe(reversed[0].blocks[1].address)
   const calls = memoryTrace(30, [[], 2, []])
   expect(calls.map((f) => f.calls.length)).toEqual([1, 2, 3, 4, 3, 2, 1])
 })

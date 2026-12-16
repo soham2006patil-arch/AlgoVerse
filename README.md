@@ -23,7 +23,7 @@ Open the URL printed by Vite. The default is [localhost:5173](http://localhost:5
 
 ## Curriculum
 
-The registry has 14 modules, 89 concept pages and 70 solved problems. Each module includes five problem levels, introductory notes, a playground, and revision material. Each module and concept begins with a definition and an example. On solved problems, expand Topic definition to review the associated concept or module. Concepts reuse relevant labs. Six extra labs cover memoized Fibonacci, array insertion, deletion and update, complete binary tree edits and doubly linked traversal.
+The registry has 14 modules, 89 concept pages and 70 solved problems. Each module includes five problem levels, introductory notes, a playground, and revision material. Each module and concept begins with a definition and an example. On solved problems, expand Topic definition to review the associated concept or module. Concepts reuse relevant labs. Seven extra labs cover memoized Fibonacci, array insertion, deletion and update, complete binary tree edits, doubly linked traversal and max heap insertion.
 
 | Module | Solved examples in teaching order |
 | --- | --- |
@@ -51,7 +51,7 @@ Use **Labs** in the top navigation or search for a lab by name. The selected top
 | Lab | Try it |
 | --- | --- |
 | [Complexity Visualizer](http://127.0.0.1:5173/#/labs/complexity) | Adjust n from 2 to 64. Toggle any of eight sample growth functions, compare linear and logarithmic axes and inspect the effect of doubling n. These are mathematical functions, not timings. |
-| [Predict the Next Step](http://127.0.0.1:5173/#/labs/predict) | Choose any of 76 simulations, or enter prediction mode from a lesson. Pick an answer, read the explanation, then advance or rewind. Questions use the actual next frame for the applied input. |
+| [Predict the Next Step](http://127.0.0.1:5173/#/labs/predict) | Choose any of 77 simulations, or enter prediction mode from a lesson. Pick an answer, read the explanation, then advance or rewind. Questions use the actual next frame for the applied input. |
 | [Brute Force vs Optimized](http://127.0.0.1:5173/#/labs/brute-force) | Compare maximum subarray, maximum fixed-window sum, trapping rain water, Two Sum and next greater element. Both methods receive identical inputs. Each pair counts a specified operation, so compare counts within the same pair. The Two Sum lab uses a map while the lesson uses direct indexing over its bounded key range. |
 | [Memory Visualization](http://127.0.0.1:5173/#/labs/memory) | Reverse an array or list and follow addresses, then step through factorial calls. The model assumes four-byte values and pointers, sixteen-byte frames and no allocator overhead. These addresses illustrate a possible layout. They do not expose the device’s memory. |
 | [Find the Bug](http://127.0.0.1:5173/#/labs/debug) | Choose one Python exercise per module. Locate the faulty statement, predict the output and select a correction. Compare the original code and repair with preverified outputs. No code is executed in the browser. |

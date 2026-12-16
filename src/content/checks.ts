@@ -75,7 +75,8 @@ AB;2;ABA|0|A path may not reuse the first cell.|Find a name in a letter grid.
 8;0||Deleting the final element leaves an empty array.|Remove a cancelled event.
 0;0;5|5|Updating the only slot preserves length.|Correct a sensor reading.
 ;0;4||The new root is also the only leaf, so deleting it restores the empty tree.|Keep a level-order tree densely packed.
-1,2|1,2,1|The tail is visited just once before direction changes.|Step back and forth through a photo gallery.`
+1,2|1,2,1|The tail is visited just once before direction changes.|Step back and forth through a photo gallery.
+9,4,7;4|9,4,7,4|An equal child can stay below its parent without a swap.|Keep the highest priority job ready to run.`
 export const checks = cases.split('\n').map((line) => {
   const [raw, result, edge, use] = line.split('|')
   const [a, k = '', b = ''] = raw.split(';')

@@ -111,8 +111,12 @@ nav,
   letter-spacing: -1px;
   gap: 9px;
 }
-.logo svg {
-  color: var(--accent);
+.logo img {
+  flex: none;
+  height: 32px;
+  object-fit: cover;
+  /* Center the book within the transparent margins of the supplied artwork. */
+  object-position: center 68%;
 }
 nav {
   height: 100%;
@@ -144,6 +148,7 @@ nav .active:after {
 .filter,
 .player select,
 .codePanel select,
+.inputForm select,
 .inputForm input {
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -758,6 +763,7 @@ aside small {
   color: var(--ink);
   min-width: 0;
 }
+.inputForm select,
 .inputForm input {
   background: var(--card);
   color: var(--text);
@@ -768,6 +774,10 @@ aside small {
   display: block;
   height: 38px;
   margin-top: 5px;
+}
+.inputForm select {
+  appearance: auto;
+  cursor: pointer;
 }
 .param {
   width: 90px;
@@ -944,22 +954,7 @@ pre {
   box-shadow: 0 0 0 3px #a78bfa;
   border-radius: 7px;
 }
-.vertical {
-  flex-direction: column-reverse;
-}
-.vertical .unit,
-.matrix .unit {
-  margin: 0;
-}
-.vertical .cell {
-  height: 29px;
-  width: 100px;
-  aspect-ratio: auto;
-}
-.vertical small {
-  left: 125%;
-  top: 5px;
-}
+.matrix .unit { margin: 0; }
 .matrix,
 .board {
   display: grid;
@@ -1169,8 +1164,9 @@ pre {
   .logo {
     font-size: 21px;
   }
-  .logo svg {
-    width: 30px;
+  .logo img {
+    width: 36px;
+    height: 28px;
   }
   .heroInside {
     grid-template-columns: minmax(0, 1fr);

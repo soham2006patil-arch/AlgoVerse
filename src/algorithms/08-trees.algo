@@ -1,20 +1,22 @@
 %% Binary tree traversals|4,2,6,1,3,5,7;1|1,2,3,4,5,6,7|n|h
-Return values in preorder (0), inorder (1), postorder (2) or level order (3). Input is level order with −100 for missing nodes.|Visit before, between or after child calls. For level order scan the input directly.|Skip missing nodes. A node at i has children 2i+1 and 2i+2.|Recursion uses a stack of height h. The level scan uses constant extra space.
+Choose a traversal order and press Play or step through the tree. Enter nodes in level order, using −100 for missing nodes.|Visit before, between or after child calls. For level order scan the input directly.|Skip missing nodes. A node at i has children 2i+1 and 2i+2.|Recursion uses a stack of height h. The level scan uses constant extra space.
 -
 fn walk u
   if u >= n || a[u] == -100
     return 0
+  @?true?Enter node {a[u]}.|u|u,k|||enter
   if k == 0
     emit(a[u])
-  @Enter node {a[u]} before exploring its left child.|u|u,k
+    @Visit {a[u]} before both subtrees.|u|u,k|||visit
   walk(2 * u + 1)
   if k == 1
     emit(a[u])
-    @Visit {a[u]} between its children.|u|u,k
+    @Visit {a[u]} between its children.|u|u,k|||visit
   walk(2 * u + 2)
   if k == 2
     emit(a[u])
-  @Both children are finished. Return from {a[u]}.|u|u,k|||return
+    @Visit {a[u]} after both subtrees.|u|u,k|||visit
+  @?true?Both children are finished. Return from {a[u]}.|u|u,k|||return
   return 0
 fn solve
   if k == 3

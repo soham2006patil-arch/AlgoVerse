@@ -13,7 +13,7 @@ export const dsa = {
     'An array can store a list of exam scores. A linear search checks the scores one by one to find the first 90. The array is the data structure and the search is the algorithm.',
 }
 type Explanation = typeof dsa
-type Concept = Explanation & { name: string; id: number; cost: string }
+type Concept = Explanation & { name: string; id: number; cost: string; levelOrder?: boolean }
 function topic(
   title: string,
   explanation: Explanation,
@@ -134,7 +134,8 @@ topic(
   {
     definition:
       'Searching is the process of finding an item that matches a target value or condition in a collection. A search can return the item, its position or an indication that no match exists.',
-    example: 'Searching [7, 2, 9] for 2 returns index 1. Searching the same array for 5 finds no match.',
+    example:
+      'Searching [7, 2, 9] for 2 returns index 1. Searching the same array for 5 finds no match.',
   },
   'Arrays',
   'Linear search works on any order. Halving a range requires a reliable ordering rule.',
@@ -687,16 +688,16 @@ topic(
       definition:
         'These are depth-first traversals of a binary tree. Inorder visits a node between its left and right subtrees, preorder visits it before both, and postorder visits it after both.',
       example:
-        'For root B with left child A and right child C, inorder gives ABC, preorder gives BAC and postorder gives ACB. Choose 1, 0 or 2 in the lab.',
+        'For root B with left child A and right child C, inorder gives ABC, preorder gives BAC and postorder gives ACB.',
       cost: 'O(n)',
     },
     {
       name: 'Level-order traversal',
+      levelOrder: true,
       id: 45,
       definition:
         'Level-order traversal is a breadth-first visit to a tree that processes all nodes at one depth before moving to the next.',
-      example:
-        'If A has children B and C and B has child D, the visit order is A, B, C, D. Select order 3 in the lab.',
+      example: 'If A has children B and C and B has child D, the visit order is A, B, C, D.',
       cost: 'O(n)',
     },
     {
@@ -733,11 +734,11 @@ topic(
     },
     {
       name: 'Max heap',
-      id: 54,
+      id: 76,
       definition:
         'A binary max heap is a complete binary tree in which every parent value is greater than or equal to each of its children. Its root holds a maximum value.',
       example:
-        'The level order [9, 4, 7] is a max heap. In the running median lab, the lower half uses a max heap.',
+        'Insert 60 below 40 in a heap with root 50. It swaps with 40, then 50, and becomes the new maximum.',
       cost: 'O(1) maximum',
     },
     {

@@ -1,0 +1,42 @@
+%% Max heap insertion|50,30,40,10,20,35;60|60,30,50,10,20,35,40|n|n
+Start with a max heap or enter any array. The lab fixes unordered branches first, then inserts your value.|Add the new value at the next open leaf. Swap it upward only while it is larger than its parent.|Equal values can stay in place. Siblings do not have to be sorted.|Preparing the initial heap and returning its array take O(n). One insertion into an existing heap takes O(log n).
+heap
+fn solve
+  var i = 0
+  while i < n
+    heap[i] = a[i]
+    i += 1
+  var start = n / 2
+  while start > 0
+    start -= 1
+    var root = start
+    while 2 * root + 1 < n
+      var child = 2 * root + 1
+      if child + 1 < n && heap[child + 1] > heap[child]
+        child += 1
+      if heap[root] >= heap[child]
+        break
+      @?true?Build the starting heap. Parent {heap[root]} is smaller than child {heap[child]}.|root,child|parent:root,child|heap,n||compare
+      var temp = heap[root]
+      heap[root] = heap[child]
+      heap[child] = temp
+      @Move {heap[root]} up and {heap[child]} down. Check the branch below.|root,child|parent:root,child|heap,n||swap
+      root = child
+  i = n
+  heap[i] = k
+  @Place {k} in the next free slot, index {i}.|i|i|heap,n+1||insert
+  while i > 0
+    var parent = (i - 1) >> 1
+    @?true?Compare {heap[i]} at index {i} with its parent {heap[parent]} at index {parent}.|parent,i|parent,child:i|heap,n+1||compare
+    if heap[parent] >= heap[i]
+      @The parent is at least as large as {k}. Stop here.|parent,i|parent,child:i|heap,n+1||stop
+      break
+    heap[i] = heap[parent]
+    heap[parent] = k
+    @Move {k} up to index {parent}. Its old parent moves down to index {i}.|parent,i|parent,child:i|heap,n+1||swap
+    i = parent
+  @?i == 0?The new value {k} reached the root. There is no parent left to check.|0|i|heap,n+1||root
+  i = 0
+  while i <= n
+    emit(heap[i])
+    i += 1

@@ -1,0 +1,132 @@
+.queueView {
+  width: 100%;
+  max-width: 640px;
+  color: var(--ink);
+  font-size: 12px;
+  padding-inline: 1.5cqw;
+}
+.queueSummary,
+.queueStrip,
+.queueHistory,
+.queueLane {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.queueSummary {
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.queueSummary strong {
+  color: var(--accent);
+  font-size: 14px;
+}
+.queueSummary .queueError {
+  color: #e44c46;
+}
+.queueStrip > span,
+.queueHistory > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  font:
+    600 12px 'JetBrains Mono Variable',
+    monospace;
+  padding: 5px 7px;
+}
+.queueStrip svg {
+  color: var(--accent);
+}
+.queueStrip .processed {
+  color: var(--muted);
+  background: transparent;
+}
+.queueStrip [aria-current] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--tint);
+}
+.queueLane {
+  justify-content: center;
+  background: var(--soft);
+  border-block: 2px solid var(--line);
+  margin-block: 15px;
+  gap: 8px;
+  min-height: 150px;
+  padding: 8px;
+}
+.queueEmpty {
+  border: 1px dashed var(--muted);
+  padding: 13px 22px;
+  border-radius: 10px;
+}
+.queueSlot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  margin-block: 28px;
+}
+.queueSlot small {
+  font:
+    11px 'JetBrains Mono Variable',
+    monospace;
+}
+.queueFront,
+.queueRear {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--accent);
+  position: absolute;
+  font-weight: 650;
+  font-size: 11px;
+}
+.queueFront {
+  bottom: calc(100% + 5px);
+}
+.queueRear {
+  top: calc(100% + 5px);
+}
+.queueTile {
+  display: inline-grid;
+  place-items: center;
+}
+.queueSlot .queueTile {
+  width: clamp(44px, 11cqw, 58px);
+  aspect-ratio: 1;
+  border: 1.5px solid var(--bar);
+  background: var(--tint);
+  color: var(--text);
+  border-radius: 12px;
+  font:
+    650 19px 'JetBrains Mono Variable',
+    monospace;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--bar) 30%, transparent);
+}
+.queueSlot.arriving .queueTile {
+  color: white;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+.queueHistory {
+  min-height: 30px;
+}
+.queueHistory strong {
+  margin-right: 4px;
+}
+.queueHistory > span {
+  border-color: #35ac88;
+  background: color-mix(in srgb, #35ac88 13%, var(--card));
+  color: var(--text);
+  min-width: 30px;
+  justify-content: center;
+}
+.queueView p {
+  text-align: center;
+  margin-top: 14px;
+}

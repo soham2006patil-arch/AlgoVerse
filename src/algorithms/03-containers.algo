@@ -23,10 +23,13 @@ fn solve
     values[i] = a[i]
     links[i] = i + 1
     i += 1
+  values[n] = k
   if n == 0
+    links[n] = -1
+    @Create head {k}. It is also the tail.|n|head:n|values,n+1
+    @?true?Remove the only node. The list is empty.|||values,0||empty
     return
   links[n - 1] = -1
-  values[n] = k
   links[n] = 0
   @Create head {k} and point it to node 0.|n|head:n|values,n+1
   var current = n
@@ -51,8 +54,9 @@ fn solve
   current = 0
   while current < n
     var next = links[current]
+    @Save the next index {next} before changing node {current}.|current|previous,current,next|||save
     links[current] = previous
-    @Point node {current} to {previous}. Keep {next} for the next iteration.|current,previous|previous,current,next
+    @Point node {current} to {previous}. Keep {next} for the next iteration.|current,previous|previous,current,next|||reverse
     previous = current
     current = next
   while previous != -1
@@ -71,6 +75,7 @@ fn solve
     @Set the tail link to {k}. A link of −1 ends traversal.|n-1|k
     var slow = 0
     var fast = 0
+    @Start both pointers at node 0. Check for a meeting only after they move.|slow,fast|slow,fast|||initialize
     while fast != -1 && links[fast] != -1
       slow = links[slow]
       fast = links[links[fast]]
@@ -115,19 +120,19 @@ fn solve
     if a[i] == 0
       if size == 0
         emit(-1)
-        @Underflow. No top item exists.||size|stack,size||error
+        @Underflow. No top item exists.||i,size|stack,size||error
       else
         size -= 1
         emit(stack[size])
-        @Pop {stack[size]} from the top.||size|stack,size
+        @Pop {stack[size]} from the top.||i,size|stack,size||pop
     else
       if size == k
         emit(-2)
-        @Overflow. Capacity {k} is full.||size,k|stack,size||error
+        @Overflow. Capacity {k} is full.||i,size,k|stack,size||error
       else
         stack[size] = a[i]
         size += 1
-        @Push {a[i]} into slot {size-1}.|size-1|size,k|stack,size
+        @Push {a[i]} into slot {size-1}.|size-1|i,size,k|stack,size||push
     i += 1
 %% Valid parentheses|40,91,93,41|1|n|n
 Return 1 if all round, square and curly brackets match and nest correctly, else 0. Code uses character codes.|Push the expected closing symbol. Each closer must match the top.|A nonempty stack at the end means an opener is unmatched.|Counting brackets alone misses crossing pairs.
@@ -142,14 +147,14 @@ fn solve
       if ch == 40
         stack[size] = 41
       size += 1
-      @Store the closing bracket required by this opener.|size-1|i,size|stack,size
+      @Store the closing bracket required by this opener.|size-1|i,size|stack,size||push
     else
       if size == 0 || stack[size - 1] != ch
         emit(0)
         @No matching opener is available.||i,size|stack,size||error
         return
       size -= 1
-      @The closer matches. Remove the expectation.||i,size|stack,size
+      @The closer matches. Remove the expectation.||i,size|stack,size||pop
     i += 1
   if size == 0
     emit(1)
@@ -186,13 +191,13 @@ fn solve
   while i >= 0
     while size > 0 && stack[size - 1] <= a[i]
       size -= 1
-      @Discard {stack[size]} because {a[i]} blocks it.||i,size|stack,size
+      @Discard {stack[size]} because {a[i]} blocks it.||i,size|stack,size||pop
     result[i] = -1
     if size > 0
       result[i] = stack[size - 1]
     stack[size] = a[i]
     size += 1
-    @Next greater for {a[i]} is {result[i]}. Push this value.|size-1|i,size|stack,size
+    @Next greater for {a[i]} is {result[i]}. Push {a[i]}.|size-1|i,size|stack,size||push
     i -= 1
   i = 0
   while i < n
@@ -214,10 +219,10 @@ fn solve
         width = i - stack[size - 1] - 1
       if width * height > best
         best = width * height
-      @Pop a bar of height {height}. Width {width} gives area {width*height}.||i,height,width,best|stack,size
+      @Pop a bar of height {height}. Width {width} gives area {width*height}.||i,height,width,best|stack,size||pop
     if i < n
       stack[size] = i
       size += 1
-      @Push index {i}, keeping heights increasing.|size-1|i,size,best|stack,size
+      @Push index {i}, keeping heights increasing.|size-1|i,size,best|stack,size||push
     i += 1
   emit(best)

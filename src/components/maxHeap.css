@@ -1,0 +1,105 @@
+.maxHeap {
+  width: min(100%, 560px);
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink);
+}
+.heapRule {
+  font-weight: 650;
+  color: var(--text);
+}
+.heapAction {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  padding: 9px;
+  margin-top: 8px;
+  border-radius: 9px;
+  background: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.heapAction strong,
+.heapPlus {
+  color: var(--accent);
+}
+.maxHeap svg {
+  width: 100%;
+  max-height: 315px;
+  margin: 14px auto 4px;
+  text-anchor: middle;
+  font:
+    650 16px 'JetBrains Mono Variable',
+    monospace;
+  fill: currentColor;
+}
+.heapRoot {
+  font:
+    600 13px 'Inter Variable',
+    sans-serif;
+}
+.heapLink {
+  stroke: color-mix(in srgb, var(--muted) 58%, var(--line));
+  stroke-width: 2;
+}
+.heapLink.selected {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+.maxHeap .rising {
+  --node: #2563eb;
+  --outline: #2563eb;
+  --number: white;
+}
+.maxHeap .other {
+  --node: #ffda87;
+  --outline: #e3970a;
+  --number: #462600;
+}
+.maxHeap .maximum {
+  --node: #057858;
+  --outline: #0daa7a;
+  --number: white;
+}
+.heapNode circle {
+  fill: var(--node, var(--soft));
+  stroke: var(--outline, var(--muted));
+  stroke-width: 1.6;
+}
+.heapNode text {
+  fill: var(--number, var(--text));
+}
+.heapCaption {
+  color: var(--ink);
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.heapArray {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.heapArray span {
+  display: grid;
+  place-items: center;
+  background: var(--node, var(--soft));
+  color: var(--number, var(--text));
+  border: 1px solid var(--outline, var(--line));
+  width: clamp(29px, 7cqw, 38px);
+  height: 33px;
+  border-radius: 6px;
+  font:
+    600 13px 'JetBrains Mono Variable',
+    monospace;
+}
+.maxHeap .heapVacancy {
+  fill: var(--tint);
+  stroke: var(--accent);
+  stroke-dasharray: 4 3;
+  stroke-width: 2;
+  background: var(--tint);
+  color: var(--accent);
+  border: 1.5px dashed var(--accent);
+}
